@@ -928,6 +928,10 @@
                     <option value="negative">Negative only</option>
                     <option value="neutral">Neutral only</option>
                   </select>
+                  <select id="hubspot-response-timing" class="hubspot-sentiment-select" title="When follow-ups end: the reply is sent to HubSpot once this person has nothing left on the Follow-ups tab.">
+                    <option value="">Right away</option>
+                    <option value="followups_ended">When follow-ups end</option>
+                  </select>
                 </label>
                 <label class="hubspot-trigger-row">
                   <input type="checkbox" data-trigger="meeting_booked" />
@@ -11301,6 +11305,7 @@
         const feedbackEl       = document.getElementById("hubspot-feedback");
         const portalNameEl     = document.getElementById("hubspot-portal-name");
         const sentimentSelect  = document.getElementById("hubspot-sentiment-filter");
+        const timingSelect     = document.getElementById("hubspot-response-timing");
         const nameMatchCb      = document.getElementById("hubspot-name-match");
         const linkedinEmailCb  = document.getElementById("hubspot-use-linkedin-email");
         const createNewCb      = document.getElementById("hubspot-create-if-no-match");
@@ -11358,6 +11363,7 @@
             "scope_metadata",
             "enabled_triggers","response_sentiment_filter",
             "field_mapping","name_match_enabled","use_linkedin_email","create_if_no_match",
+            "response_wait_for_followups",
             "last_sync_ok_at","last_sync_error_at","last_sync_error",
             "connected_by","created_at",
           ].join(",");
@@ -11423,6 +11429,7 @@
 
           // Sentiment filter
           sentimentSelect.value = integration.response_sentiment_filter || "";
+          timingSelect.value = integration.response_wait_for_followups === true ? "followups_ended" : "";
           updateSentimentDisabled();
 
           // Name match toggle
@@ -11456,6 +11463,7 @@
           connection: "Connection request sent", message: "First message sent",
           response: "Response received", meeting_booked: "Meeting booked",
           handed_off: "Handed off", email_changed: "Email address changed",
+          followups_ended: "Follow-ups ended",
         };
         const SYNC_RESULT_LABELS = {
           created: "Added to HubSpot", updated: "Updated in HubSpot", unchanged: "No change needed",
@@ -11501,6 +11509,7 @@
         function updateSentimentDisabled() {
           const responseCb = connectedView.querySelector('input[data-trigger="response"]');
           sentimentSelect.disabled = !responseCb?.checked;
+          timingSelect.disabled = !responseCb?.checked;
         }
 
         // --- Field mapping rows ---
@@ -11653,6 +11662,7 @@
           const nameMatch = !!nameMatchCb.checked;
           const useLinkedinEmail = !!linkedinEmailCb.checked;
           const createIfNoMatch = !!createNewCb.checked;
+          const waitForFollowups = timingSelect.value === "followups_ended";
 
           // Field mapping is already kept up-to-date on the integration
           // object as the operator edits — but filter out blank rows.
@@ -11674,6 +11684,7 @@
                 name_match_enabled:        nameMatch,
                 use_linkedin_email:        useLinkedinEmail,
                 create_if_no_match:        createIfNoMatch,
+                response_wait_for_followups: waitForFollowups,
                 field_mapping:             fieldMapping,
               }),
             });
