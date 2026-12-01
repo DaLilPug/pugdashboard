@@ -2444,6 +2444,17 @@
         that, and whichever you choose is what the dashboard's Integration
         column shows for the account:
       </p>
+      <p>
+        The first link on the tab is the account's <strong>default</strong>.
+        It is what <code>{{meeting_link}}</code> fills in wherever that
+        placeholder is used: the AI Reply Prompt and cadence messages. Change
+        the link here and every one of those follows, so a booking link never
+        has to be pasted into a prompt or a cadence step. When an account has
+        more than one link, the default carries a <em>Default</em> tag and
+        each other link has a <strong>Make default</strong> button that moves
+        it to the top. An account with no link fills the placeholder with
+        "(no meeting link on file)".
+      </p>
 
       <ul>
         <li><strong>Connect Calendly</strong> - bookings on one Calendly event
@@ -2616,7 +2627,9 @@
         (the default is day 4, day 8, day 13) and stop when the prospect
         responds, books a meeting, or you cancel. Each step has a template; templates support the
         same <code>{{first_name}}</code> / <code>{{company}}</code> /
-        <code>{{title}}</code> variables.
+        <code>{{title}}</code> variables, plus <code>{{meeting_link}}</code>
+        for the account's default <a href="#dash-meeting">meeting link</a>.
+        The Positive Response Cadence takes the same four.
       </p>
 
       <h4>Positive Response Cadence</h4>
@@ -2656,6 +2669,14 @@
         extension sidebar. When it drafts a reply, the AI reads this prompt
         along with the message you sent and the prospect's reply. The rest of
         this section is about the prompt.
+      </p>
+
+      <p>
+        Wherever the prompt needs the booking link, write
+        <code>{{meeting_link}}</code> and not the link itself. It is filled
+        with the account's default <a href="#dash-meeting">meeting link</a>
+        each time a reply is drafted, and the line under the prompt shows
+        what it points at right now. Team Notes do not fill it in.
       </p>
 
       <p>
