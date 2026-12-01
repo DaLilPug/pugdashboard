@@ -2027,10 +2027,11 @@
                   grid: { display: false },
                 },
                 y: { beginAtZero: true, ticks: { font: { family: "Inter", size: 10 } }, grid: { color: "rgba(1,58,82,.06)" } },
-                // Dollars get their own scale so the tallest deal reaches near
-                // the top of the chart whatever the client's deal size. It is
-                // never drawn: the amount is read by hovering.
-                y1: { position: "right", beginAtZero: true, display: false, grace: "12%" },
+                // Dollars get their own scale so the tallest deal stands about
+                // three quarters of the way up the chart whatever the client's
+                // deal size (grace 35% = headroom above it). It is never drawn:
+                // the amount is read by hovering.
+                y1: { position: "right", beginAtZero: true, display: false, grace: "35%" },
               },
             },
           });
