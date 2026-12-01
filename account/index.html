@@ -664,7 +664,7 @@
             <p class="page-sub">
               What the AI follows when it drafts suggested replies in the Reply Buddy sidebar on LinkedIn.
               Injected alongside the message sent and the pasted LinkedIn response.
-              <span class="ml-token-hint"><code>{{meeting_link}}</code> fills in this account's default meeting link: <span class="ml-token-now">checking…</span></span>
+              Supports <code>{{meeting_link}}</code>.
             </p>
           </div>
           <textarea id="rpl-text" class="rpl-text-d"
@@ -746,7 +746,6 @@
             <p class="page-sub">
               Steps fire after the initial message. Templates support <code>{{first_name}}</code>, <code>{{company}}</code>, <code>{{title}}</code>, <code>{{meeting_link}}</code>.
               Changes apply only to this account.
-              <span class="ml-token-hint"><code>{{meeting_link}}</code> fills in this account's default meeting link: <span class="ml-token-now">checking…</span></span>
             </p>
           </div>
           <div id="cad-steps" class="cad-steps">
@@ -772,7 +771,6 @@
             <p class="page-sub">
               Steps fire after a positive response, aiming to book a meeting. Days are counted from the positive response, not the original message.
               Templates support <code>{{first_name}}</code>, <code>{{company}}</code>, <code>{{title}}</code>, <code>{{meeting_link}}</code>.
-              <span class="ml-token-hint"><code>{{meeting_link}}</code> fills in this account's default meeting link: <span class="ml-token-now">checking…</span></span>
             </p>
           </div>
           <div id="cad-steps-positive" class="cad-steps">
@@ -1073,21 +1071,15 @@
 
       // {{meeting_link}} is the account's default meeting link: the first link
       // on the Meeting Links tab that has an address. This holds that one value
-      // for the page, paints it into every ".ml-token-now" hint, and fills
-      // message previews. The Meeting Links tab calls set() whenever its list
-      // changes. With no link the token reads as the same words the extension
-      // uses, and the hint points at the tab (Austin, 2026-12-01).
+      // for the page so message previews can fill it in. The Meeting Links tab
+      // calls set() whenever its list changes. With no link the token reads as
+      // the same words the extension uses (Austin, 2026-12-01).
       window.defaultMeetingLink = (() => {
-        let url = null;   // null until the first read lands
-        const paint = () => document.querySelectorAll(".ml-token-now").forEach(el => {
-          el.textContent = url === null ? "checking…" : (url || "none yet. Add one on the Meeting Links tab.");
-          el.classList.toggle("is-missing", url === "");
-        });
+        let url = "";
         return {
           set(links) {
             const first = (Array.isArray(links) ? links : []).find(l => (l.url || "").trim());
             url = first ? first.url.trim() : "";
-            paint();
           },
           text() { return url || "(no meeting link on file)"; },
         };
