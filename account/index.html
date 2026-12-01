@@ -161,13 +161,11 @@
         <!-- Labels name the slice, never the math or the dates: the filter above
              says which dates, so "Monthly" / "Cumulative" / "All time" in a
              title would go stale the moment it moves (Austin, 2026-12-01). -->
-        <div class="chart-head chart-head-inline sum-sub-head">
-          <h3 class="chart-subhead">By month</h3>
-        </div>
         <div id="sum-monthly" class="period-wrap"><div class="loading">Loading…</div></div>
 
-        <div class="chart-head chart-head-inline sum-sub-head">
-          <h3 class="chart-subhead">Over time</h3>
+        <!-- No labels on the table or the chart: the card title covers both,
+             and a hairline with air around it is the break between them. -->
+        <div class="chart-head chart-head-inline sum-chart-break">
           <div id="sum-legend" class="chart-legend"></div>
         </div>
         <div class="chart-container">
