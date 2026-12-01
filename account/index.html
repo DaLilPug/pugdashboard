@@ -10968,10 +10968,10 @@
               </div>`);
           }
           // The default is the first link that has an address. It only needs
-          // saying once an account has a choice to make.
+          // saying once an account has more than one row.
           const withUrl = links.filter(l => (l.url || "").trim());
           const isDefault = withUrl.length > 0 && withUrl[0].id === link.id;
-          const defaultMark = withUrl.length < 2 ? ""
+          const defaultMark = links.length < 2 ? ""
             : isDefault ? `<span class="ml-default-tag" title="{{meeting_link}} fills in this link">Default</span>`
             : (link.url || "").trim() ? `<button class="ml-btn ml-btn-link" data-action="make-default" type="button" title="Use this link for {{meeting_link}}">Make default</button>`
             : "";
