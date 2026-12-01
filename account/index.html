@@ -129,12 +129,50 @@
            month would misclassify positive-cadence follow-ups, because the
            regular/positive split depends on a window-scoped anchors CTE - the
            numbers would then disagree with Period Comparison on this same page. -->
-      <section class="panel-card">
+      <!-- ONE card, top to bottom: the date range, the monthly table (its first
+           column is the total for the range) and the cumulative chart. The
+           range drives both and the Revenue Summary below, and rides in the URL (?from=&to= or
+           ?range=) so a copied link reopens the same view (Austin, 2026-12-01:
+           sales decks link to a client's best stretch). The totals and chart
+           lived on Analysis from 2026-08 until then. -->
+      <section class="panel-card summary-panel">
         <div class="panel-card-head">
-          <h2>Monthly Activity</h2>
+          <h2>Activity</h2>
+          <div class="timeframe-wrap">
+            <div class="timeframe-pills" id="sum-pills">
+              <button class="timeframe-pill" data-tf="1w" type="button">1 Week</button>
+              <button class="timeframe-pill" data-tf="2w" type="button">2 Weeks</button>
+              <button class="timeframe-pill" data-tf="3w" type="button">3 Weeks</button>
+              <button class="timeframe-pill" data-tf="1m" type="button">1 Month</button>
+              <button class="timeframe-pill" data-tf="2m" type="button">2 Months</button>
+              <button class="timeframe-pill" data-tf="3m" type="button">3 Months</button>
+              <button class="timeframe-pill" data-tf="f90" type="button" title="The account's first 90 days of activity">First 90 Days</button>
+              <button class="timeframe-pill" data-tf="yr" type="button">This Year</button>
+              <button class="timeframe-pill active" data-tf="all" type="button">All Time</button>
+            </div>
+            <div class="timeframe-custom">
+              <input type="date" class="filter-date" id="sum-from" aria-label="From date">
+              <span class="timeframe-custom-sep">to</span>
+              <input type="date" class="filter-date" id="sum-to" aria-label="To date">
+            </div>
+          </div>
         </div>
-        <div class="panel-card-sub">Every month with activity. Click <strong>+</strong> on a month to break it out by day.</div>
+
+        <!-- Labels name the slice, never the math or the dates: the filter above
+             says which dates, so "Monthly" / "Cumulative" / "All time" in a
+             title would go stale the moment it moves (Austin, 2026-12-01). -->
+        <div class="chart-head chart-head-inline sum-sub-head">
+          <h3 class="chart-subhead">By month</h3>
+        </div>
         <div id="sum-monthly" class="period-wrap"><div class="loading">Loading…</div></div>
+
+        <div class="chart-head chart-head-inline sum-sub-head">
+          <h3 class="chart-subhead">Over time</h3>
+          <div id="sum-legend" class="chart-legend"></div>
+        </div>
+        <div class="chart-container">
+          <canvas id="sum-chart"></canvas>
+        </div>
       </section>
 
       <!-- Totals of the Opportunity value and Revenue closed columns operators fill
@@ -144,7 +182,7 @@
            summing rows would count those twice. -->
       <section class="panel-card">
         <div class="panel-card-head">
-          <h2>Revenue Summary</h2>
+          <h2>Revenue</h2>
         </div>
         <div id="sum-revenue" class="sum-revenue"><div class="loading">Loading…</div></div>
       </section>
@@ -186,111 +224,6 @@
 
     <!-- =================== ANALYSIS ===================== -->
     <section id="panel-analysis" class="sub-panel hidden an-scope">
-      <section class="panel-card summary-panel">
-        <div class="panel-card-head">
-          <h2>Summary</h2>
-          <div class="timeframe-wrap">
-            <div class="timeframe-pills" id="sum-pills">
-              <button class="timeframe-pill" data-tf="1w" type="button">1 Week</button>
-              <button class="timeframe-pill" data-tf="2w" type="button">2 Weeks</button>
-              <button class="timeframe-pill" data-tf="3w" type="button">3 Weeks</button>
-              <button class="timeframe-pill" data-tf="1m" type="button">1 Month</button>
-              <button class="timeframe-pill" data-tf="2m" type="button">2 Months</button>
-              <button class="timeframe-pill" data-tf="3m" type="button">3 Months</button>
-              <button class="timeframe-pill" data-tf="yr" type="button">This Year</button>
-              <button class="timeframe-pill active" data-tf="all" type="button">All Time</button>
-            </div>
-            <div class="timeframe-custom">
-              <input type="date" class="filter-date" id="sum-from" aria-label="From date">
-              <span class="timeframe-custom-sep">to</span>
-              <input type="date" class="filter-date" id="sum-to" aria-label="To date">
-            </div>
-          </div>
-        </div>
-
-        <div id="sum-kpi" class="kpi-strip">
-          <div class="kpi-card"><div class="kpi-label">Loading…</div></div>
-        </div>
-
-        <div class="chart-head chart-head-inline">
-          <h3 class="chart-subhead">Cumulative</h3>
-          <div id="sum-legend" class="chart-legend"></div>
-        </div>
-        <div class="chart-container">
-          <canvas id="sum-chart"></canvas>
-        </div>
-      </section>
-
-      <section class="panel-card">
-        <div class="panel-card-head">
-          <h2>Trends by Period</h2>
-          <span class="panel-card-sub">1W → 2W → 3W → 1M → 2M → 3M → All Time</span>
-        </div>
-        <div id="sum-trends" class="trends-grid">
-          <div class="loading">Loading…</div>
-        </div>
-      </section>
-
-      <section class="panel-card">
-        <div class="panel-card-head">
-          <h2>Period Comparison</h2>
-          <span class="panel-card-sub">All metrics across every timeframe</span>
-        </div>
-        <div id="sum-compare" class="period-wrap">
-          <div class="loading">Loading…</div>
-        </div>
-      </section>
-
-      <!-- Daily Activity: same metric rows as Period Comparison but with
-           one column per day of the visible week. Reuses the dailyBuckets
-           data already fetched by initSummary's "all" timeframe, so no
-           extra RPC calls. Prev/Next/Today navigate weeks. -->
-      <section class="panel-card">
-        <div class="panel-card-head">
-          <h2>Daily Activity</h2>
-          <div class="daily-nav">
-            <button class="daily-nav-btn" data-daily-nav="prev" type="button" aria-label="Previous week">&lt;</button>
-            <span class="daily-nav-label" id="daily-week-label">—</span>
-            <button class="daily-nav-btn" data-daily-nav="next" type="button" aria-label="Next week">&gt;</button>
-            <button class="daily-nav-today" data-daily-nav="today" type="button">Today</button>
-          </div>
-        </div>
-        <div id="sum-daily" class="period-wrap">
-          <div class="loading">Loading…</div>
-        </div>
-      </section>
-
-      <section class="panel-card">
-        <div class="panel-card-head">
-          <h2>Title performance</h2>
-          <button class="btn-secondary an-filter-toggle" data-an-filters type="button" aria-expanded="false">+ Filters</button>
-          <div class="timeframe-wrap an-filters">
-            <div class="fu-view-toggle" role="group" aria-label="Group titles by">
-              <button class="fu-view-btn active" data-an-titleview="seniority" type="button">By seniority</button>
-              <button class="fu-view-btn" data-an-titleview="title" type="button">By exact title</button>
-            </div>
-            <div class="timeframe-pills" id="an-pills">
-              <button class="timeframe-pill" data-tf="1w" type="button">1 Week</button>
-              <button class="timeframe-pill" data-tf="2w" type="button">2 Weeks</button>
-              <button class="timeframe-pill" data-tf="3w" type="button">3 Weeks</button>
-              <button class="timeframe-pill" data-tf="1m" type="button">1 Month</button>
-              <button class="timeframe-pill" data-tf="2m" type="button">2 Months</button>
-              <button class="timeframe-pill" data-tf="3m" type="button">3 Months</button>
-              <button class="timeframe-pill" data-tf="yr" type="button">This Year</button>
-              <button class="timeframe-pill" data-tf="all" type="button">All Time</button>
-            </div>
-            <div class="timeframe-custom">
-              <input type="date" class="filter-date" id="an-from" aria-label="Analysis from date">
-              <span class="timeframe-custom-sep">to</span>
-              <input type="date" class="filter-date" id="an-to" aria-label="Analysis to date">
-            </div>
-          </div>
-        </div>
-        <div class="panel-card-sub">Who accepts, who replies, and who books - by job title, in the selected window. Each prospect counts once. Acceptance is measured only over prospects who received a connection request.</div>
-        <div id="an-title-callouts"></div>
-        <div id="an-titles"><div class="loading">Loading…</div></div>
-      </section>
-
       <section class="panel-card">
         <div class="panel-card-head">
           <h2>Initial Message Testing</h2>
@@ -319,9 +252,80 @@
 
       <section class="panel-card">
         <div class="panel-card-head">
-          <h2>Health check</h2>
+          <h2>Title Performance</h2>
+          <button class="btn-secondary an-filter-toggle" data-an-filters type="button" aria-expanded="false">+ Filters</button>
+          <div class="timeframe-wrap an-filters">
+            <div class="fu-view-toggle" role="group" aria-label="Group titles by">
+              <button class="fu-view-btn active" data-an-titleview="seniority" type="button">By seniority</button>
+              <button class="fu-view-btn" data-an-titleview="title" type="button">By exact title</button>
+            </div>
+            <div class="timeframe-pills" id="an-pills">
+              <button class="timeframe-pill" data-tf="1w" type="button">1 Week</button>
+              <button class="timeframe-pill" data-tf="2w" type="button">2 Weeks</button>
+              <button class="timeframe-pill" data-tf="3w" type="button">3 Weeks</button>
+              <button class="timeframe-pill" data-tf="1m" type="button">1 Month</button>
+              <button class="timeframe-pill" data-tf="2m" type="button">2 Months</button>
+              <button class="timeframe-pill" data-tf="3m" type="button">3 Months</button>
+              <button class="timeframe-pill" data-tf="yr" type="button">This Year</button>
+              <button class="timeframe-pill" data-tf="all" type="button">All Time</button>
+            </div>
+            <div class="timeframe-custom">
+              <input type="date" class="filter-date" id="an-from" aria-label="Analysis from date">
+              <span class="timeframe-custom-sep">to</span>
+              <input type="date" class="filter-date" id="an-to" aria-label="Analysis to date">
+            </div>
+          </div>
         </div>
-        <div class="panel-card-sub">The funnel scored against Uptown's benchmarks, over the timeframe selected in Title performance above, with the diagnosis and the lever to pull. <a href="/guides/#benchmarks" target="_blank" rel="noopener">How the benchmarks work</a></div>
+        <div class="panel-card-sub">Who accepts, who replies, and who books - by job title, in the selected window. Each prospect counts once. Acceptance is measured only over prospects who received a connection request.</div>
+        <div id="an-title-callouts"></div>
+        <div id="an-titles"><div class="loading">Loading…</div></div>
+      </section>
+
+      <!-- Daily Activity: same metric rows as Period Comparison but with
+           one column per day of the visible week. Reuses the dailyBuckets
+           data already fetched by initSummary's "all" timeframe, so no
+           extra RPC calls. Prev/Next/Today navigate weeks. -->
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Daily Activity</h2>
+          <div class="daily-nav">
+            <button class="daily-nav-btn" data-daily-nav="prev" type="button" aria-label="Previous week">&lt;</button>
+            <span class="daily-nav-label" id="daily-week-label">—</span>
+            <button class="daily-nav-btn" data-daily-nav="next" type="button" aria-label="Next week">&gt;</button>
+            <button class="daily-nav-today" data-daily-nav="today" type="button">Today</button>
+          </div>
+        </div>
+        <div id="sum-daily" class="period-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- Period Comparison and Trends by Period are one card: the same eight
+           timeframes, first as a table and then as the small charts
+           (Austin, 2026-12-01). Both are filled by initSummary. -->
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Period Comparison</h2>
+          <span class="panel-card-sub">All metrics across every timeframe</span>
+        </div>
+        <div id="sum-compare" class="period-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+
+        <div class="chart-head chart-head-inline an-trends-head">
+          <h3 class="chart-subhead">Trends by Period</h3>
+          <span class="panel-card-sub">1W → 2W → 3W → 1M → 2M → 3M → All Time</span>
+        </div>
+        <div id="sum-trends" class="trends-grid">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Health Check</h2>
+        </div>
+        <div class="panel-card-sub">The funnel scored against Uptown's benchmarks, over the timeframe selected in Title Performance above, with the diagnosis and the lever to pull. <a href="/guides/#benchmarks" target="_blank" rel="noopener">How the benchmarks work</a></div>
         <div id="an-bench" class="an-bench-grid"><div class="loading">Loading…</div></div>
         <div id="an-diagnosis"></div>
         <div class="panel-card-sub" id="an-resp-lag"></div>
@@ -1205,7 +1209,13 @@
           // carries the open tab. clientId was read into a const at
           // startup, so nothing re-reads ?id= after this. A refresh on
           // /share/<slug> just re-enters through the share flow.
-          history.replaceState(null, "", `/share/${encodeURIComponent(slug)}${location.hash}`);
+          {
+            const keep = new URLSearchParams();
+            const cur  = new URLSearchParams(location.search);
+            for (const k of ["from", "to", "range"]) if (cur.get(k)) keep.set(k, cur.get(k));
+            const qs = keep.toString();
+            history.replaceState(null, "", `/share/${encodeURIComponent(slug)}${qs ? "?" + qs : ""}${location.hash}`);
+          }
 
           const btnS  = document.getElementById("share-btn");
           const popS  = document.getElementById("share-pop");
@@ -1363,16 +1373,17 @@
       // initAnalysis() closure - its four cards share a single anState, one
       // fetch and one set of delegated listeners, so splitting the closure
       // would have meant untangling all of that. The cards live on different
-      // panels now; the code behind them did not move. Likewise Summary's cards
-      // moved onto Analysis, so initSummary() has to be reachable from both.
+      // panels now; the code behind them did not move. Likewise initSummary()
+      // fills cards on BOTH Summary and Analysis (Trends by Period, Period
+      // Comparison, Daily Activity), so it has to be reachable from both.
       // These two flags make each initialiser run exactly once no matter which
       // of its tabs the operator opens first - `loaded` alone cannot do that,
       // since it is keyed per tab.
       let analysisInited = false;
       let summaryInited  = false;
 
-      // Set by initSummary. The trend chart now lives on the Analysis panel
-      // while initSummary also runs for the Summary tab, so it can be built
+      // Set by initSummary. The cumulative chart lives on the Summary panel
+      // while initSummary also runs for the Analysis tab, so it can be built
       // inside a display:none panel - where the canvas measures 0x0 and
       // Chart.js lays it out at zero height. Whether its ResizeObserver would
       // recover on reveal is not something to leave to chance; an explicit
@@ -1404,7 +1415,7 @@
         );
         if (!loaded[name]) {
           if      (name === "summary")   initSummaryOnce();
-          // Analysis now carries Summary's cards above its own Health check,
+          // Analysis carries three of initSummary's cards above its own Health check,
           // so it needs both initialisers.
           else if (name === "analysis")  { initSummaryOnce(); initAnalysisOnce(); }
           else if (name === "meetings")  initAnalysisOnce();
@@ -1434,7 +1445,7 @@
         // After the panel is visible, not before - resize() measures the
         // canvas's parent. No-op if the chart hasn't been built yet; the
         // fetch that builds it will then do so against a visible canvas.
-        if (name === "analysis" && resizeSummaryChart) resizeSummaryChart();
+        if (name === "summary" && resizeSummaryChart) resizeSummaryChart();
       }
 
       // Resolve the initial tab: URL hash if present and recognized,
@@ -1463,7 +1474,6 @@
 
       function initSummary() {
         const pillsEl   = document.getElementById("sum-pills");
-        const kpiEl     = document.getElementById("sum-kpi");
         const canvas    = document.getElementById("sum-chart");
         const trendsEl  = document.getElementById("sum-trends");
         const compareEl = document.getElementById("sum-compare");
@@ -1481,9 +1491,37 @@
         // how the daily buckets are bucketed server-side).
         let dailyWeekStart = chicagoCurrentWeekStart();
 
-        const LAST_TF = `account_${clientId}_tf`;
-        let tf = localStorage.getItem(LAST_TF) || "all";
+        // The range always opens on All Time unless the link carries one
+        // (?from=&to= or ?range=<preset>). It used to be remembered per
+        // browser; on the Summary tab that would open a client's page on
+        // "1 Week" because someone looked at a week last month.
+        const PRESET_TFS = ["1w", "2w", "3w", "1m", "2m", "3m", "yr", "all"];
+        const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+        let tf = "all";
+        // The same range as plain Chicago days, for the pieces that filter
+        // by day in the browser (monthly table, revenue). null = open end.
+        let range = { lo: null, hi: null };
         activatePill(pillsEl, tf);
+
+        const chicagoDay = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+        function presetRange(key) {
+          const since = cutoffFor(key);
+          return { lo: since ? chicagoDay(since) : null, hi: null };
+        }
+        // Mirror the range into the URL so the address bar is a link to
+        // exactly this view. Custom and First 90 Days are written as dates,
+        // so the link stays fixed; rolling presets are written by name.
+        function writeRangeToUrl() {
+          const qs = new URLSearchParams(location.search);
+          qs.delete("from"); qs.delete("to"); qs.delete("range");
+          if ((tf === "custom" || tf === "f90") && range.lo && range.hi) {
+            qs.set("from", range.lo); qs.set("to", range.hi);
+          } else if (tf !== "all" && PRESET_TFS.includes(tf)) {
+            qs.set("range", tf);
+          }
+          const s = qs.toString();
+          history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash);
+        }
 
         // Per-timeframe summary cache. Populated by loadAll: one
         // client_summary_for_period RPC call per timeframe in PERIODS,
@@ -1497,60 +1535,55 @@
         pillsEl.addEventListener("click", (e) => {
           const btn = e.target.closest(".timeframe-pill");
           if (!btn) return;
+          if (btn.dataset.tf === "f90") { applyFirst90(); return; }
           tf = btn.dataset.tf;
-          localStorage.setItem(LAST_TF, tf);
+          range = presetRange(tf);
           activatePill(pillsEl, tf);
           // Preset pills and the custom range are mutually exclusive -
           // picking a preset clears the From/To inputs.
           fromEl.value = "";
           toEl.value   = "";
+          writeRangeToUrl();
           if (summaryByTf) renderScoped();
         });
 
-        // Custom From/To range. Fires once BOTH dates are set; each
-        // range is fetched fresh (presets stay cached in summaryByTf).
-        // tf = "custom" is never persisted - a fresh page load starts
-        // back on the preset pills.
+        // First 90 Days: day one is the account's first day with any
+        // activity, taken from the all-time buckets already loaded. It is a
+        // fixed pair of dates, so it fills the From/To boxes and goes into
+        // the link as dates.
+        function applyFirst90() {
+          const first = summaryByTf?.all?.dailyBuckets?.[0]?.day;
+          if (!first) return;
+          fromEl.value = first;
+          toEl.value   = addDaysStr(first, 89);
+          applyCustomRange("f90");
+        }
+
+        // Custom From/To range. Fires once BOTH dates are set. Nothing is
+        // fetched: the table and chart are cut from the all-time daily
+        // buckets already on the page, so a range is instant and the two
+        // can never disagree. tf = "custom" / "f90" lives in the URL, not
+        // in the browser's memory.
         const fromEl = document.getElementById("sum-from");
         const toEl   = document.getElementById("sum-to");
-        let customToken = 0;
-        [fromEl, toEl].forEach(el => el.addEventListener("change", applyCustomRange));
+        [fromEl, toEl].forEach(el => el.addEventListener("change", () => applyCustomRange("custom")));
 
-        async function applyCustomRange() {
+        function applyCustomRange(pillKey) {
           const from = fromEl.value, to = toEl.value;
           if (!from || !to) return;
+          const key = pillKey === "f90" ? "f90" : "custom";
           // Backwards pair still works - run the earlier day first.
           const [lo, hi] = from <= to ? [from, to] : [to, from];
-          // Supersession guard: adjusting a date mid-fetch dispatches a
-          // second request; only the newest one may render (both set
-          // tf = "custom", so the tf check alone can't tell them apart).
-          const token = ++customToken;
-          tf = "custom";
-          activatePill(pillsEl, "custom"); // matches no pill = all inactive
-          kpiEl.innerHTML = `<div class="kpi-card"><div class="kpi-label">Loading…</div></div>`;
-          try {
-            // Local-midnight to local-end-of-day, inclusive - matches
-            // the RPC's inclusive-both-ends window. Building Dates from
-            // "T00:00:00" strings keeps them in LOCAL time (no UTC
-            // day-shift for evening users).
-            const entry = await fetchSummaryForRange(
-              new Date(`${lo}T00:00:00`).toISOString(),
-              new Date(`${hi}T23:59:59.999`).toISOString()
-            );
-            if (token !== customToken) return; // superseded by a newer range
-            if (!summaryByTf) summaryByTf = {};
-            summaryByTf.custom = entry;
-            if (tf === "custom") renderScoped();
-          } catch (err) {
-            if (token !== customToken) return;
-            kpiEl.innerHTML = `<div class="placeholder"><strong>Couldn't load that date range</strong>${esc(err.message || "")}</div>`;
-          }
+          tf = key;
+          range = { lo, hi };
+          activatePill(pillsEl, key); // "custom" matches no pill = all inactive
+          writeRangeToUrl();
+          if (summaryByTf) renderScoped();
         }
 
         loadAll();
 
         async function loadAll() {
-          kpiEl.innerHTML     = `<div class="kpi-card"><div class="kpi-label">Loading…</div></div>`;
           trendsEl.innerHTML  = `<div class="loading">Loading…</div>`;
           compareEl.innerHTML = `<div class="loading">Loading…</div>`;
 
@@ -1574,10 +1607,9 @@
           try {
             results = await Promise.all(calls);
           } catch (err) {
-            kpiEl.innerHTML     = `<div class="placeholder"><strong>Couldn't load summary</strong>${esc(err.message || "")}</div>`;
+            monthlyEl.innerHTML = `<div class="placeholder"><strong>Couldn't load summary</strong>${esc(err.message || "")}</div>`;
             trendsEl.innerHTML  = "";
             compareEl.innerHTML = "";
-            monthlyEl.innerHTML = "";
             return;
           }
 
@@ -1590,7 +1622,22 @@
           renderTrendsByPeriodCached(trendsEl, summaryByTf);
           renderPeriodComparisonCached(compareEl, summaryByTf);
           renderDailyActivityCached(dailyEl, summaryByTf, dailyWeekStart);
-          renderMonthlyActivityCached(monthlyEl, summaryByTf, monthlyExpanded);
+
+          // A range carried in the link. Applied after the first render so
+          // the page is never blank while the range loads.
+          const qs = new URLSearchParams(location.search);
+          const qFrom = qs.get("from"), qTo = qs.get("to"), qRange = qs.get("range");
+          if (DAY_RE.test(qFrom || "") && DAY_RE.test(qTo || "")) {
+            fromEl.value = qFrom; toEl.value = qTo;
+            applyCustomRange("custom");
+          } else if (qRange === "f90") {
+            applyFirst90();
+          } else if (qRange && qRange !== "all" && PRESET_TFS.includes(qRange)) {
+            tf = qRange;
+            range = presetRange(tf);
+            activatePill(pillsEl, tf);
+            renderScoped();
+          }
         }
 
         // Wire prev / next / today navigation. Buttons live in the
@@ -1615,7 +1662,7 @@
           const key = btn.dataset.monExp;
           if (monthlyExpanded.has(key)) monthlyExpanded.delete(key);
           else monthlyExpanded.add(key);
-          renderMonthlyActivityCached(monthlyEl, summaryByTf, monthlyExpanded);
+          renderMonthlyActivityCached(monthlyEl, summaryByTf, monthlyExpanded, range, rangeLabel());
         });
 
         loadRevenueSummary();
@@ -1626,28 +1673,60 @@
         // would otherwise be counted twice. One row per prospect here, so
         // "distinct" is structural. Its own fetch, not anState's, so the
         // card fills in whether or not the operator ever opens Meetings.
+        // One entry per prospect that has an amount: { opp, rev, day, who }. `day` is
+        // the Chicago day that prospect's FIRST meeting was booked, or null when
+        // no booking is logged. The amounts carry no date of their own, so the
+        // booking day stands in for it (Austin, 2026-12-01): a date range shows
+        // what the meetings booked in that range turned into.
+        let revRows = null;
+
         async function loadRevenueSummary() {
-          let rows;
+          let rows, meets;
           try {
-            rows = await sb.sbFetchAll(
-              `/rest/v1/prospects?client_id=eq.${encodeURIComponent(clientId)}` +
-              `&select=opportunity_value,revenue_closed` +
-              `&or=(opportunity_value.not.is.null,revenue_closed.not.is.null)`
-            );
+            [rows, meets] = await Promise.all([
+              sb.sbFetchAll(
+                `/rest/v1/prospects?client_id=eq.${encodeURIComponent(clientId)}` +
+                `&select=linkedin_id,name,company,opportunity_value,revenue_closed` +
+                `&or=(opportunity_value.not.is.null,revenue_closed.not.is.null)`
+              ),
+              sb.sbFetchAll(
+                `/rest/v1/outreach?client_id=eq.${encodeURIComponent(clientId)}` +
+                `&type=eq.meeting_booked&select=linkedin_id,occurred_at&order=occurred_at.asc`
+              ),
+            ]);
           } catch (err) {
             revenueEl.innerHTML = `<div class="placeholder"><strong>Couldn't load revenue</strong>${esc(err.message || "")}</div>`;
             return;
           }
 
+          const firstBooked = new Map();     // linkedin_id -> Chicago day of the first booking
+          for (const m of meets) {
+            if (m.linkedin_id && !firstBooked.has(m.linkedin_id)) firstBooked.set(m.linkedin_id, chicagoDay(m.occurred_at));
+          }
           // Only positive amounts contribute. A 0 is an operator explicitly
-          // recording "no value", not a missing entry. `any` just drives the
-          // empty state - the card shows the two totals and nothing else.
-          let opp = 0, rev = 0, any = false;
+          // recording "no value", not a missing entry.
+          revRows = [];
           for (const r of rows) {
             const o = Number(r.opportunity_value), v = Number(r.revenue_closed);
-            if (o > 0) { opp += o; any = true; }
-            if (v > 0) { rev += v; any = true; }
+            const opp = o > 0 ? o : 0, rev = v > 0 ? v : 0;
+            if (opp || rev) revRows.push({ opp, rev, day: firstBooked.get(r.linkedin_id) || null, who: (r.company || r.name || "").trim() });
           }
+          renderRevenue();
+          // The chart may already be up: redraw so its two money lines exist.
+          if (summaryByTf) renderScoped();
+        }
+
+        const inRange = (day) => !!day && (!range.lo || day >= range.lo) && (!range.hi || day <= range.hi);
+
+        function renderRevenue() {
+          if (!revRows) return;
+          const ranged = !!(range.lo || range.hi);
+          // All Time counts every amount. A range counts the prospects whose
+          // first meeting was booked inside it; an amount with no booking
+          // logged has no day to place it on, so it only shows in All Time.
+          const rows = ranged ? revRows.filter(r => inRange(r.day)) : revRows;
+          const opp = rows.reduce((a, r) => a + r.opp, 0);
+          const rev = rows.reduce((a, r) => a + r.rev, 0);
 
           const cell = (label, total, cls) => `
             <div class="sum-rev-cell">
@@ -1655,10 +1734,13 @@
               <div class="sum-rev-val ${cls}">${esc(fmtMoney(total))}</div>
             </div>`;
 
+          const empty = !revRows.length
+            ? "No amounts recorded yet. Add them on the Meetings tab."
+            : (!rows.length ? "No amounts from meetings booked in these dates." : "");
           revenueEl.innerHTML =
             cell("Opportunity Value", opp, "") +
             cell("Revenue Closed",    rev, "sum-rev-closed") +
-            (any ? "" : `<div class="sum-rev-empty">No amounts recorded yet. Add them on the Meetings tab.</div>`);
+            (empty ? `<div class="sum-rev-empty">${empty}</div>` : "");
         }
 
         // Fetch one timeframe via the client_summary_for_period RPC.
@@ -1711,14 +1793,31 @@
           };
         }
 
+        // The label over the table's total column: what the range is, in words.
+        const usDay = (d) => { const [y, m, dd] = d.split("-").map(Number); return `${m}/${dd}/${String(y).slice(2)}`; };
+        function rangeLabel() {
+          if (tf === "custom" && range.lo && range.hi) return `${usDay(range.lo)} to ${usDay(range.hi)}`;
+          const pill = pillsEl.querySelector(`.timeframe-pill[data-tf="${tf}"]`);
+          return pill ? pill.textContent.trim() : "All Time";
+        }
+
+        // The all-time daily buckets, cut to the range. One source for the
+        // table and the chart.
+        function bucketsInRange() {
+          const all = summaryByTf?.all?.dailyBuckets || [];
+          const { lo, hi } = range;
+          return (lo || hi) ? all.filter(b => b.day && (!lo || b.day >= lo) && (!hi || b.day <= hi)) : all;
+        }
+
         function renderScoped() {
-          const entry = summaryByTf[tf];
-          if (!entry) return;
-          renderKpis(kpiEl, entry.metrics);
+          if (!summaryByTf?.all) return;
+          renderMonthlyActivityCached(monthlyEl, summaryByTf, monthlyExpanded, range, rangeLabel());
+          renderRevenue();
+          const buckets = bucketsInRange();
           if (typeof Chart === "undefined") {
-            setTimeout(() => drawChartFromBuckets(canvas, entry.dailyBuckets), 200);
+            setTimeout(() => drawChartFromBuckets(canvas, buckets), 200);
           } else {
-            drawChartFromBuckets(canvas, entry.dailyBuckets);
+            drawChartFromBuckets(canvas, buckets);
           }
         }
 
@@ -1757,6 +1856,119 @@
             { label: "Retargeting",         data: pts.retargeting,   color: "#B07A2F", hidden: true,  optional: true  },
           ];
 
+          // Deals. Not lines: each amount is a DIAMOND ON A STEM standing on
+          // the day its prospect's first meeting was booked, as tall as the
+          // amount (Austin, 2026-12-01: "an exciting icon ... in the height
+          // and amount"). Opportunity value is an outlined navy cut gem;
+          // revenue closed is a solid green one with a glow and a sparkle. A deal with both
+          // shares one stem. Only for an account that has amounts; ticked by
+          // default but tucked behind the legend's "+". The two datasets
+          // below draw nothing themselves - they carry the per-day amounts
+          // for the hover and the legend, and dealMarkers paints them.
+          if (revRows && revRows.length && days.length) {
+            const perDay = (field) => {
+              const amt = days.map(() => null), who = days.map(() => []);
+              for (const r of revRows) {
+                if (!r[field] || !inRange(r.day)) continue;
+                let i = days.findIndex(d => d >= r.day);    // its day, or the next day drawn
+                if (i < 0) i = days.length - 1;
+                amt[i] = (amt[i] || 0) + r[field];           // same-day deals share a stem
+                if (r.who) who[i].push(r.who);
+              }
+              return { amt, who };
+            };
+            const o = perDay("opp"), c = perDay("rev");
+            SERIES.push(
+              { label: "Opportunity Value", data: o.amt, who: o.who, color: "#013A52", hidden: false, optional: true, money: "opp" },
+              { label: "Revenue Closed",    data: c.amt, who: c.who, color: "#107a3e", hidden: false, optional: true, money: "rev" },
+            );
+          }
+
+          const dealMarkers = {
+            id: "dealMarkers",
+            afterDatasetsDraw(ch) {
+              const y1 = ch.scales.y1, x = ch.scales.x, area = ch.chartArea, ctx = ch.ctx;
+              if (!y1 || !x) return;
+              ch.data.datasets.forEach((ds, di) => {
+                if (!ds._money || !ch.isDatasetVisible(di)) return;
+                const closed = ds._money === "rev";
+                // A cut gem, drawn from five outline points and seven facet
+                // lines: flat table on top, widest at the girdle, down to a
+                // point. w = half the width, H = full height.
+                const w = closed ? 12 : 9.5, H = closed ? 21 : 16.5;
+                ds.data.forEach((v, i) => {
+                  if (!(v > 0)) return;
+                  const px = x.getPixelForValue(i);
+                  const py = Math.max(area.top + H / 2 + 6, y1.getPixelForValue(v));
+                  const top = py - H / 2, gird = py - H * 0.16, tip = py + H / 2;
+                  const P = (dx, y) => [px + dx, y];
+                  const outline = [P(-w * 0.58, top), P(w * 0.58, top), P(w, gird), P(0, tip), P(-w, gird)];
+                  const facets = [
+                    [P(-w, gird), P(w, gird)],                       // girdle
+                    [P(-w * 0.58, top), P(-w * 0.38, gird)],         // crown
+                    [P(0, top),         P(-w * 0.38, gird)],
+                    [P(0, top),         P(w * 0.38, gird)],
+                    [P(w * 0.58, top),  P(w * 0.38, gird)],
+                    [P(-w * 0.38, gird), P(0, tip)],                 // pavilion
+                    [P(w * 0.38, gird),  P(0, tip)],
+                  ];
+                  ctx.save();
+                  ctx.lineJoin = "round";
+                  // stem, from the date up to the gem's point
+                  ctx.beginPath();
+                  ctx.moveTo(px, area.bottom);
+                  ctx.lineTo(px, tip);
+                  ctx.lineWidth = closed ? 2 : 1.5;
+                  ctx.strokeStyle = closed ? "rgba(16,122,62,.55)" : "rgba(1,58,82,.35)";
+                  ctx.stroke();
+                  // body
+                  ctx.beginPath();
+                  outline.forEach(([ox, oy], k) => k ? ctx.lineTo(ox, oy) : ctx.moveTo(ox, oy));
+                  ctx.closePath();
+                  if (closed) {
+                    const g = ctx.createLinearGradient(px - w, top, px + w, tip);
+                    g.addColorStop(0, "#5fe0a8"); g.addColorStop(0.5, "#17a868"); g.addColorStop(1, "#0b7446");
+                    ctx.shadowColor = "rgba(30,182,131,.8)";
+                    ctx.shadowBlur = 14;
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.lineWidth = 1.25;
+                    ctx.strokeStyle = "#0b6a40";
+                    ctx.stroke();
+                  } else {
+                    ctx.fillStyle = "#fff";
+                    ctx.fill();
+                    ctx.lineWidth = 1.6;
+                    ctx.strokeStyle = "#013A52";
+                    ctx.stroke();
+                  }
+                  // facets
+                  ctx.beginPath();
+                  facets.forEach(([[ax, ay], [bx, by]]) => { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); });
+                  ctx.lineWidth = closed ? 1 : 0.9;
+                  ctx.strokeStyle = closed ? "rgba(255,255,255,.85)" : "rgba(1,58,82,.55)";
+                  ctx.stroke();
+                  // one small sparkle off the closed gem's shoulder
+                  if (closed) {
+                    const sx = px + w + 3, sy = top - 2, r = 4.5;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy - r); ctx.quadraticCurveTo(sx, sy, sx + r, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy + r); ctx.quadraticCurveTo(sx, sy, sx - r, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy - r);
+                    ctx.fillStyle = "#1EB683";
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                });
+              });
+            },
+          };
+
+          // A redraw (new range) keeps whatever lines were ticked.
+          const wasVisible = {};
+          if (chart) chart.data.datasets.forEach((d, i) => { wasVisible[d.label] = chart.isDatasetVisible(i); });
+
           if (chart) chart.destroy();
           chart = new Chart(canvas, {
             type: "line",
@@ -1767,22 +1979,37 @@
                 data:            s.data,
                 borderColor:     s.color,
                 backgroundColor: s.color + "18",
-                fill:            true,
+                fill:            !s.money,
+                showLine:        !s.money,
                 tension:         0.35,
                 borderWidth:     2,
-                pointRadius:     days.length > 60 ? 0 : 2,
-                pointHoverRadius:4,
-                hidden:          s.hidden,
+                yAxisID:         s.money ? "y1" : "y",
+                pointRadius:     s.money ? 0 : (days.length > 60 ? 0 : 2),
+                pointHoverRadius:s.money ? 0 : 4,
+                hidden:          s.label in wasVisible ? !wasVisible[s.label] : s.hidden,
                 _optional:       s.optional,
+                _money:          s.money || null,
+                _who:            s.who || null,
               })),
             },
+            plugins: [dealMarkers],
             options: {
               responsive: true,
               maintainAspectRatio: false,
               interaction: { mode: "index", intersect: false },
               plugins: {
                 legend:  { display: false },
-                tooltip: { titleFont: { family: "Montserrat" }, bodyFont: { family: "Inter" } },
+                tooltip: {
+                  titleFont: { family: "Montserrat" }, bodyFont: { family: "Inter" },
+                  callbacks: {
+                    title: (items) => { const d = String(items[0]?.label || ""); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? usDay(d) : d; },
+                    label: (ctx) => {
+                      if (!ctx.dataset._money) return `${ctx.dataset.label}: ${fmtInt(ctx.parsed.y)}`;
+                      const who = (ctx.dataset._who?.[ctx.dataIndex] || []).join(", ");
+                      return `${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y)}${who ? " - " + who : ""}`;
+                    },
+                  },
+                },
               },
               scales: {
                 x: {
@@ -1800,6 +2027,10 @@
                   grid: { display: false },
                 },
                 y: { beginAtZero: true, ticks: { font: { family: "Inter", size: 10 } }, grid: { color: "rgba(1,58,82,.06)" } },
+                // Dollars get their own scale so the tallest deal reaches near
+                // the top of the chart whatever the client's deal size. It is
+                // never drawn: the amount is read by hovering.
+                y1: { position: "right", beginAtZero: true, display: false, grace: "12%" },
               },
             },
           });
@@ -8167,13 +8398,26 @@
       // expanded month - so the whole table reads consistently backwards in
       // time. Only days that actually have activity get a column; the buckets
       // are sparse and a full 31-column month would be mostly empty cells.
-      function renderMonthlyActivityCached(root, summaryByTf, expanded) {
+      function renderMonthlyActivityCached(root, summaryByTf, expanded, range, totalLabel) {
         const allEntry = summaryByTf?.all
           || Object.values(summaryByTf || {}).find(e => e?.dailyBuckets?.length);
-        const buckets = allEntry?.dailyBuckets || [];
+        const allBuckets = allEntry?.dailyBuckets || [];
 
-        if (!buckets.length) {
+        if (!allBuckets.length) {
           root.innerHTML = `<div class="placeholder"><strong>No activity yet</strong>Once outreach is logged it'll break out by month here.</div>`;
+          return;
+        }
+
+        // The Summary card's date range: only the days inside it are counted,
+        // so a month the range cuts through shows just its part. Still the
+        // all-time buckets, filtered here - never a per-range refetch (see the
+        // note on the regular/positive follow-up split in the page markup).
+        const lo = range?.lo || null, hi = range?.hi || null;
+        const buckets = (lo || hi)
+          ? allBuckets.filter(b => b.day && (!lo || b.day >= lo) && (!hi || b.day <= hi))
+          : allBuckets;
+        if (!buckets.length) {
+          root.innerHTML = `<div class="placeholder"><strong>No activity in these dates</strong>Pick a wider range above.</div>`;
           return;
         }
 
@@ -8208,6 +8452,7 @@
         const months = [...byMonth.values()].sort((a, b) => b.key.localeCompare(a.key));
         for (const m of months) m.days.sort((a, b) => b.dayStr.localeCompare(a.dayStr));
 
+        // Total for the date range - the sum of the month columns beside it.
         const grand = months.reduce((acc, m) => addInto(acc, m.totals), zero());
 
         // Column list drives both the header and every body row, so the two
@@ -8267,17 +8512,16 @@
             return `<td class="${cls}"><div class="period-cell"><span class="period-cell-val">${display}</span></div></td>`;
           }).join("");
 
-          const gv = valFor(grand, key);
-          const gCls = ["period-all", isRate ? rateClass(gv) : ""].filter(Boolean).join(" ");
-
           const shortLabel = label
             .replace(/\bRate\b/g, "%")
             .replace(/Follow Ups/g, "FU's")
             .replace(/ Sent\b/g, "")
             .replace(/ Booked\b/g, "");
 
-          // All-time total leads, then months newest-first - the reverse of the
-          // other tables here, where the total column trails the periods.
+          const gv = valFor(grand, key);
+          const gCls = ["period-all", isRate ? rateClass(gv) : ""].filter(Boolean).join(" ");
+
+          // The range's total leads, then months newest-first.
           return `<tr class="${isRate ? "period-rate-row" : ""}">
             <th><span class="period-label-full">${esc(label)}</span><span class="period-label-short">${esc(shortLabel)}</span></th>
             <td class="${gCls}"><div class="period-cell"><span class="period-cell-val">${isRate ? fmtPct(gv) : fmtInt(gv)}</span></div></td>
@@ -8302,7 +8546,7 @@
         root.innerHTML = `
           <table class="period-table mon-table">
             <thead>
-              <tr><th></th><th class="period-all">All Time</th>${headCells}</tr>
+              <tr><th></th><th class="period-all">${esc(totalLabel || "All Time")}</th>${headCells}</tr>
             </thead>
             <tbody>${rowDefs.map(buildRow).join("")}</tbody>
           </table>

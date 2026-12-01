@@ -1144,6 +1144,18 @@ body.login-body {
 .summary-panel .kpi-strip {
   margin-bottom: 18px;
 }
+/* The Summary card stacks the monthly table and the chart. The chart opens
+   with a small subhead and some air above it. */
+.summary-panel .sum-sub-head { margin-top: 26px; }
+.summary-panel .panel-card-head + .sum-sub-head { margin-top: 4px; }
+/* Analysis: Trends by Period sits under the Period Comparison table in one card. */
+.an-trends-head { margin-top: 26px; justify-content: flex-start; }
+.summary-panel .mon-table thead th.period-all { white-space: nowrap; }
+/* A short date range leaves the monthly table two or three columns. Let it
+   hug its content on the left instead of stretching them across the card. */
+.summary-panel .mon-table { width: auto; }
+.summary-panel .mon-table thead th.mon-month-col,
+.summary-panel .mon-table td.mon-month-col { min-width: 104px; }
 
 .chart-head-inline {
   display: flex;

@@ -2118,36 +2118,57 @@
         as the page heading with a small &#9998; pencil to its right; admins click
         the pencil to rename the account inline. The default tab is
         <strong>Summary</strong>, and it answers one question: how much went out,
-        and what came back, month by month.
+        and what came back, over whatever dates you pick.
       </p>
 
       <ul>
-        <li><strong>Monthly Activity</strong> - the same metric rows as
-            <a href="#dash-analysis">Daily Activity</a>, bucketed by month.
-            <em>All Time</em> is the leftmost column, then the current month, then
-            each earlier month running to the right. Click the <strong>+</strong>
-            on any month header to break that month out into its individual days
-            (also newest first), and <strong>&minus;</strong> to fold it back up.
-            Only days with activity get a column. The four rate rows are
-            recalculated from each month's totals rather than averaged from the
-            daily rates, so a 200-connection day can't be outweighed by a
-            1-connection one.</li>
-        <li><strong>Revenue Summary</strong> - the <em>Opportunity value</em> and
+        <li><strong>The date range</strong> - at the top right of the
+            <em>Activity</em> card: the timeframe pills (1 Week through 3 Months,
+            First 90 Days, This Year, All Time) and a custom
+            <strong>From / To</strong> pair. One range drives everything on the
+            tab: the table, the chart and Revenue. <em>First 90 Days</em> counts
+            from the account's first day of activity and fills in the two dates.
+            The tab always opens on <em>All Time</em>.</li>
+        <li><strong>A link to exactly this view</strong> - the range is written
+            into the address bar as you change it. Copy the address and whoever
+            opens it lands on the same dates. It works on a
+            <a href="#dash-share">share link</a> too, so a client can be sent to
+            one stretch of their account.</li>
+        <li><strong>By month</strong> - the same metric rows as
+            <a href="#dash-analysis">Daily Activity</a>, bucketed by month. The
+            first column is the total for the date range and is named after it
+            (<em>All Time</em>, <em>First 90 Days</em>, or the dates), then the
+            newest month, then each earlier month running to the right. A range
+            that cuts through a month counts only the days inside it. Click the
+            <strong>+</strong> on any month header to break that month out into
+            its individual days (also newest first), and <strong>&minus;</strong>
+            to fold it back up. Only days with activity get a column. The four
+            rate rows are recalculated from each column's totals rather than
+            averaged from the daily rates, so a 200-connection day can't be
+            outweighed by a 1-connection one.</li>
+        <li><strong>Over time</strong> - a running-total line chart for the same
+            dates. Tick or untick a line in the legend to show or hide it. The
+            <strong>+</strong> in the legend opens the extra ones: Regular Follow
+            Ups, Positive Follow Ups, InMails, Retargeting, and, for an account
+            with amounts filled in, Opportunity Value and Revenue Closed.</li>
+        <li><strong>Deals on the chart</strong> - each amount from the
+            <a href="#dash-meetings">Meetings tab</a> stands on the chart as a
+            gem on a stem, on the day that prospect's first meeting was booked.
+            The taller the stem, the bigger the amount; the tallest one always
+            reaches near the top, whatever the account's deal size. An outlined
+            navy gem is an opportunity value, a solid green one is revenue
+            closed, and a deal with both shares one stem. Hover to read the
+            company and the amount. They are on by default; untick them behind
+            the <strong>+</strong> when revenue isn't the story.</li>
+        <li><strong>Revenue</strong> - the <em>Opportunity value</em> and
             <em>Revenue closed</em> figures from the
             <a href="#dash-meetings">Meetings tab</a>, totalled. Both count each
             prospect once, so a prospect who books twice contributes their number
-            once, not twice. Blank until someone starts filling those fields in.</li>
+            once, not twice. With a date range picked, it counts the prospects
+            whose first meeting was booked inside the range; an amount on a
+            prospect with no booking logged only counts under All Time. Blank
+            until someone starts filling those fields in.</li>
       </ul>
-
-      <div class="callout note">
-        <div class="callout-title">Where the charts went</div>
-        <p>
-          The KPI strip, cumulative chart, Trends by Period, Period Comparison
-          and Daily Activity now live on the
-          <a href="#dash-analysis">Analysis tab</a>, above Health check. Summary
-          is the month-by-month view; Analysis is where you go to diagnose.
-        </p>
-      </div>
 
       <h3 id="dash-meetings">8.4 - Per-account: Meetings</h3>
       <p>
@@ -2169,8 +2190,8 @@
             the prospect rather than the individual meeting, so a prospect who
             books twice is one deal carrying one number, shown on both rows.
             Leave them empty if you don't track deal size here. Their totals are
-            what <a href="#dash-summary">Revenue Summary</a> on the Summary tab
-            adds up.</li>
+            what <a href="#dash-summary">Revenue</a> on the Summary tab adds up,
+            and what stands on its chart as gems.</li>
         <li><strong>Sorting</strong> - click <em>Booked</em> or <em>Meeting
             date</em> to sort by it. The first click puts newest first, the next
             flips to oldest first, and the caret shows which way it's pointing.
@@ -3117,49 +3138,15 @@
       <h3 id="dash-analysis">8.13 - Per-account: Analysis</h3>
       <p>
         Analysis reads the account's data and tells you what to change. Top to
-        bottom: Summary, Trends by Period, Period Comparison, Daily Activity,
-        Title performance, Initial Message Testing, Health check. It's an
+        bottom: Initial Message Testing, Title Performance, Daily Activity,
+        Period Comparison (with Trends by Period in the same card), Health
+        Check. The totals and the line chart are on the
+        <a href="#dash-summary">Summary tab</a>. It's an
         internal tab - clients on a
         <a href="#dash-share">share link</a> never see it.
       </p>
 
       <ul>
-        <li><strong>Summary</strong> - timeframe pills (1 Week through 3 Months,
-            This Year, All Time) with a custom <strong>From / To</strong> pair
-            beside them; picking a preset clears the dates. This tab defaults to
-            <em>All Time</em> where the top-level dashboard defaults to This Year,
-            and your choice is remembered per account. Underneath sit the headline
-            funnel numbers (Connections, Messages, Acc. rate, Responses, Resp.
-            rate, Positives, Pos. resp. rate, Meetings, Pos. booking rate) and a
-            cumulative line chart. Four chart series are hidden by default behind
-            the <strong>+</strong> pill in the legend (Regular FU, Positive FU,
-            InMails, Retargeting); click to expand inline.</li>
-        <li><strong>Trends by Period</strong> - four rate charts (Acceptance,
-            Response, Pos. Response, Pos. Booking). Each shows the All Time rate
-            big, a bar per period underneath, and a 2W-vs-All-Time arrow so you
-            can see whether the last two weeks are running above or below the
-            account's lifetime average.</li>
-        <li><strong>Period Comparison</strong> - the full table: every metric as a
-            row, every period as a column (1W &rarr; 2W &rarr; 3W &rarr; 1M &rarr;
-            2M &rarr; 3M &rarr; YTD &rarr; All Time), with a delta chip in each
-            cell. The four rate rows are what you watch week-over-week to see
-            whether a change moved the needle. Additional Outreach (Regular FU,
-            Positive FU, InMails, Retargeting) sits below a divider.</li>
-        <li><strong>Daily Activity</strong> - the same metric rows, one column per
-            day of a single week. Use <em>&lt;</em> / <em>&gt;</em> /
-            <em>Today</em> to move between weeks. This is where you check whether
-            the volume actually went out across the days it was supposed to,
-            rather than landing in one Friday dump. For the month-level view of
-            the same rows, see <a href="#dash-summary">Monthly Activity</a> on
-            Summary.</li>
-        <li><strong>Title performance</strong> - the funnel by job title
-            (grouped by seniority, or exact titles - the exact-title view
-            hides any title with fewer than 3 prospects and tells you how many
-            it dropped), each prospect counted once. Callouts above the table flag
-            title groups that accept, go positive, or book meaningfully better or
-            worse than the account average - with minimum sample sizes so a hot
-            streak on four prospects never drives a strategy call. Its timeframe
-            pills scope Title performance and Health check together.</li>
         <li><strong>Initial Message Testing</strong> - every initial-message
             variation the extension has logged, scored: prospects messaged,
             sends, responses, response rate, positives, meetings. Message logs
@@ -3169,8 +3156,8 @@
             meeting credits a variation only when it happened after that
             prospect's first send of it. The card runs on its own timeframe
             pills and custom range (defaulting to All Time - stamped data
-            begins mid-August 2026), independent of the Title performance
-            window above. Each row carries a status and its send dates:
+            begins mid-August 2026), independent of the Title Performance
+            window below. Each row carries a status and its send dates:
             <strong>Live</strong> means the text matches a message saved on
             the Cadence tab right now, <strong>Retired</strong> means it has
             since been edited or removed (editing a message's wording starts a
@@ -3180,7 +3167,33 @@
             Click a message to expand its full text;
             <code>{{first_name}}</code>-style placeholders mark where
             personalization was filled in at send time.</li>
-        <li><strong>Health check</strong> - the five benchmark tiles
+        <li><strong>Title Performance</strong> - the funnel by job title
+            (grouped by seniority, or exact titles - the exact-title view
+            hides any title with fewer than 3 prospects and tells you how many
+            it dropped), each prospect counted once. Callouts above the table flag
+            title groups that accept, go positive, or book meaningfully better or
+            worse than the account average - with minimum sample sizes so a hot
+            streak on four prospects never drives a strategy call. Its timeframe
+            pills scope Title Performance and Health Check together.</li>
+        <li><strong>Daily Activity</strong> - the same metric rows, one column per
+            day of a single week. Use <em>&lt;</em> / <em>&gt;</em> /
+            <em>Today</em> to move between weeks. This is where you check whether
+            the volume actually went out across the days it was supposed to,
+            rather than landing in one Friday dump. For the month-level view of
+            the same rows, see <a href="#dash-summary">By month</a> on
+            Summary.</li>
+        <li><strong>Period Comparison</strong> - the full table: every metric as a
+            row, every period as a column (1W &rarr; 2W &rarr; 3W &rarr; 1M &rarr;
+            2M &rarr; 3M &rarr; YTD &rarr; All Time), with a delta chip in each
+            cell. The four rate rows are what you watch week-over-week to see
+            whether a change moved the needle. Additional Outreach (Regular FU,
+            Positive FU, InMails, Retargeting) sits below a divider.</li>
+        <li><strong>Trends by Period</strong> - in the same card, under the table: four rate charts (Acceptance,
+            Response, Pos. Response, Pos. Booking). Each shows the All Time rate
+            big, a bar per period underneath, and a 2W-vs-All-Time arrow so you
+            can see whether the last two weeks are running above or below the
+            account's lifetime average.</li>
+        <li><strong>Health Check</strong> - the five benchmark tiles
             (acceptance, response, positive, booking, meetings per month),
             plus an <em>Opportunity value</em> and a <em>Revenue closed</em>
             total whenever those fields have been filled in. The money

@@ -18,7 +18,16 @@
           // Carry the hash: share URLs copied from an open dashboard
           // include the tab (/share/<slug>#responses), and the recipient
           // should land on that same tab.
-          window.location.replace('/share/?s=' + encodeURIComponent(slug) + window.location.hash);
+          // ...and the Summary date range (?from=&to= or ?range=), so a
+          // link to one stretch of an account opens on that stretch.
+          var extra = '';
+          try {
+            var q = new URLSearchParams(window.location.search);
+            ['from', 'to', 'range'].forEach(function (k) {
+              if (q.get(k)) extra += '&' + k + '=' + encodeURIComponent(q.get(k));
+            });
+          } catch (e2) {}
+          window.location.replace('/share/?s=' + encodeURIComponent(slug) + extra + window.location.hash);
           return;
         }
       } catch (e) {}
