@@ -133,7 +133,7 @@
            numbers would then disagree with Period Comparison on this same page. -->
       <!-- ONE card, top to bottom: the date range, the monthly table (its first
            column is the total for the range) and the cumulative chart. The
-           range drives both and the Revenue Summary below, and rides in the URL (?from=&to= or
+           range drives both (Revenue below always shows grand totals), and rides in the URL (?from=&to= or
            ?range=) so a copied link reopens the same view (Austin, 2026-12-01:
            sales decks link to a client's best stretch). The totals and chart
            lived on Analysis from 2026-08 until then. -->
@@ -1731,11 +1731,9 @@
 
         function renderRevenue() {
           if (!revRows) return;
-          const ranged = !!(range.lo || range.hi);
-          // All Time counts every amount. A range counts the prospects whose
-          // first meeting was booked inside it; an amount with no booking
-          // logged has no day to place it on, so it only shows in All Time.
-          const rows = ranged ? revRows.filter(r => inRange(r.day)) : revRows;
+          // ALWAYS the account's grand totals, whatever dates are picked
+          // (Austin, 2026-12-01). Only the gems on the chart follow the range.
+          const rows = revRows;
           const opp = rows.reduce((a, r) => a + r.opp, 0);
           const rev = rows.reduce((a, r) => a + r.rev, 0);
 
@@ -1745,9 +1743,7 @@
               <div class="sum-rev-val ${cls}">${esc(fmtMoney(total))}</div>
             </div>`;
 
-          const empty = !revRows.length
-            ? "No amounts recorded yet. Add them on the Meetings tab."
-            : (!rows.length ? "No amounts from meetings booked in these dates." : "");
+          const empty = !revRows.length ? "No amounts recorded yet. Add them on the Meetings tab." : "";
           revenueEl.innerHTML =
             cell("Opportunity Value", opp, "") +
             cell("Revenue Closed",    rev, "sum-rev-closed") +
