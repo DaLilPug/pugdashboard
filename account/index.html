@@ -1691,7 +1691,7 @@
               ),
               sb.sbFetchAll(
                 `/rest/v1/outreach?client_id=eq.${encodeURIComponent(clientId)}` +
-                `&type=eq.meeting_booked&select=linkedin_id,occurred_at&order=occurred_at.asc`
+                `&type=eq.meeting_booked&select=linkedin_id,prospect_name,occurred_at&order=occurred_at.asc`
               ),
             ]);
           } catch (err) {
@@ -1700,8 +1700,18 @@
           }
 
           const firstBooked = new Map();     // linkedin_id -> Chicago day of the first booking
+          // A booking that came in through the meeting link with no LinkedIn
+          // profile behind it has no id on the meeting row or on the prospect.
+          // Those pair up by exact name, and ONLY with each other: a row that
+          // has an id is never matched by name.
+          const bookedByName = new Map();
+          const nameKey = (s) => (s || "").trim().toLowerCase();
           for (const m of meets) {
-            if (m.linkedin_id && !firstBooked.has(m.linkedin_id)) firstBooked.set(m.linkedin_id, chicagoDay(m.occurred_at));
+            if (m.linkedin_id) {
+              if (!firstBooked.has(m.linkedin_id)) firstBooked.set(m.linkedin_id, chicagoDay(m.occurred_at));
+            } else if (nameKey(m.prospect_name) && !bookedByName.has(nameKey(m.prospect_name))) {
+              bookedByName.set(nameKey(m.prospect_name), chicagoDay(m.occurred_at));
+            }
           }
           // Only positive amounts contribute. A 0 is an operator explicitly
           // recording "no value", not a missing entry.
@@ -1709,7 +1719,8 @@
           for (const r of rows) {
             const o = Number(r.opportunity_value), v = Number(r.revenue_closed);
             const opp = o > 0 ? o : 0, rev = v > 0 ? v : 0;
-            if (opp || rev) revRows.push({ opp, rev, day: firstBooked.get(r.linkedin_id) || null, who: (r.company || r.name || "").trim() });
+            const day = r.linkedin_id ? firstBooked.get(r.linkedin_id) : bookedByName.get(nameKey(r.name));
+            if (opp || rev) revRows.push({ opp, rev, day: day || null, who: (r.company || r.name || "").trim() });
           }
           renderRevenue();
           // The chart may already be up: redraw so its two money lines exist.
