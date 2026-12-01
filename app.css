@@ -5790,6 +5790,20 @@ textarea.fu-preview-edit:focus { border-color: var(--navy); }
   font-weight: 500;
 }
 .ml-btn-link:hover { text-decoration: underline; background: transparent; }
+/* Default meeting link: what {{meeting_link}} fills in. */
+.ml-default-tag {
+  align-self: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(31, 180, 134, 0.12);
+  color: #0f6e56;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ml-token-hint { display: block; margin-top: 4px; }
+.ml-token-now { font-weight: 600; overflow-wrap: anywhere; }
+.ml-token-now.is-missing { color: #a15c00; }
 
 .ml-btn-delete {
   width: 32px;

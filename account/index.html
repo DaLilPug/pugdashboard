@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120101" />
+  <link rel="stylesheet" href="/app.css?v=2026120102" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -1065,6 +1065,31 @@
         window.location.replace("/dashboard/");
         return;
       }
+
+      // {{meeting_link}} is the account's default meeting link: the first link
+      // on the Meeting Links tab that has an address. This holds that one value
+      // for the page, paints it into every ".ml-token-now" hint, and fills
+      // message previews. The Meeting Links tab calls set() whenever its list
+      // changes. With no link the token reads as the same words the extension
+      // uses, and the hint points at the tab (Austin, 2026-12-01).
+      window.defaultMeetingLink = (() => {
+        let url = null;   // null until the first read lands
+        const paint = () => document.querySelectorAll(".ml-token-now").forEach(el => {
+          el.textContent = url === null ? "checking…" : (url || "none yet. Add one on the Meeting Links tab.");
+          el.classList.toggle("is-missing", url === "");
+        });
+        return {
+          set(links) {
+            const first = (Array.isArray(links) ? links : []).find(l => (l.url || "").trim());
+            url = first ? first.url.trim() : "";
+            paint();
+          },
+          text() { return url || "(no meeting link on file)"; },
+        };
+      })();
+      sb.sbFetch(`/rest/v1/meeting_links?client_id=eq.${encodeURIComponent(clientId)}&select=url&order=sort_order.asc,created_at.asc`)
+        .then(rows => window.defaultMeetingLink.set(rows))
+        .catch(() => {});
 
       // Fetch the account once — name + cadence for the Cadence tab.
       let client;
@@ -5691,7 +5716,8 @@
         function fillMessageTokens(text, e) {
           if (!text || text.indexOf("{{") === -1) return text;
           const first = (e.prospect_name || "").trim().split(/\s+/)[0] || "";
-          const map = { first_name: first, firstname: first, company: e.company || "", title: e.title || "" };
+          const map = { first_name: first, firstname: first, company: e.company || "", title: e.title || "",
+                        meeting_link: window.defaultMeetingLink.text() };
           return text.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (m, k) => {
             const v = map[k.toLowerCase()];
             return v == null ? m : v;
@@ -10839,6 +10865,7 @@
           }
           addBtn.disabled = links.length >= 10;
           addBtn.title    = links.length >= 10 ? "Max 10 meeting links per account" : "";
+          window.defaultMeetingLink.set(links);
         }
 
         // ---- The band that says how the link is tracked --------------
@@ -10935,10 +10962,19 @@
                 <button class="ml-btn ml-btn-connect" data-action="use-zapier"       type="button">Zapier</button>
               </div>`);
           }
+          // The default is the first link that has an address. It only needs
+          // saying once an account has a choice to make.
+          const withUrl = links.filter(l => (l.url || "").trim());
+          const isDefault = withUrl.length > 0 && withUrl[0].id === link.id;
+          const defaultMark = withUrl.length < 2 ? ""
+            : isDefault ? `<span class="ml-default-tag" title="The link we send first">Default</span>`
+            : (link.url || "").trim() ? `<button class="ml-btn ml-btn-link" data-action="make-default" type="button" title="Move this link to the top">Make default</button>`
+            : "";
           return `
             <div class="ml-card" data-id="${esc(link.id)}">
               <div class="ml-row">
                 <input class="ml-input ml-name" data-field="name" value="${esc(link.name || "")}" placeholder="Link name (e.g. Discovery Call)" />
+                ${defaultMark}
                 <button class="ml-btn ml-btn-delete" data-action="delete" type="button" title="Delete this link">×</button>
               </div>
               <div class="ml-row">
@@ -10974,6 +11010,7 @@
                 if (field === "url") {
                   const copyBtn = card.querySelector('[data-action="copy"]');
                   if (copyBtn) copyBtn.disabled = !newVal;
+                  window.defaultMeetingLink.set(links);
                   // A HubSpot connection follows the address on its row:
                   // a new address means a different link to listen on.
                   const integ = link.integration_id ? integrations[link.integration_id] : null;
@@ -11155,6 +11192,19 @@
         }
 
         async function onAction(card, link, action) {
+          if (action === "make-default") {
+            // "Default" is "first in the list", so this is a move to the top.
+            const top = Math.min(...links.map(l => Number(l.sort_order) || 0));
+            try {
+              await sb.sbFetch(`/rest/v1/meeting_links?id=eq.${encodeURIComponent(link.id)}`,
+                { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ sort_order: top - 1 }) });
+              await load();
+              showFeedback(`${link.name || "This link"} is now the default`);
+            } catch (err) {
+              showFeedback(err.message || "Couldn't change the default", "err");
+            }
+            return;
+          }
           if (action === "copy") {
             try { await navigator.clipboard.writeText(link.url || ""); showFeedback("Copied to clipboard"); }
             catch { showFeedback("Couldn't access clipboard", "err"); }
