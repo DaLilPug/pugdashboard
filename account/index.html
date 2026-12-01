@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120102" />
+  <link rel="stylesheet" href="/app.css?v=2026120103" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -10967,19 +10967,11 @@
                 <button class="ml-btn ml-btn-connect" data-action="use-zapier"       type="button">Zapier</button>
               </div>`);
           }
-          // The default is the first link that has an address. It only needs
-          // saying once an account has more than one row.
-          const withUrl = links.filter(l => (l.url || "").trim());
-          const isDefault = withUrl.length > 0 && withUrl[0].id === link.id;
-          const defaultMark = links.length < 2 ? ""
-            : isDefault ? `<span class="ml-default-tag" title="{{meeting_link}} fills in this link">Default</span>`
-            : (link.url || "").trim() ? `<button class="ml-btn ml-btn-link" data-action="make-default" type="button" title="Use this link for {{meeting_link}}">Make default</button>`
-            : "";
           return `
             <div class="ml-card" data-id="${esc(link.id)}">
               <div class="ml-row">
                 <input class="ml-input ml-name" data-field="name" value="${esc(link.name || "")}" placeholder="Link name (e.g. Discovery Call)" />
-                ${defaultMark}
+                <span class="ml-default-slot">${defaultMarkHtml(link)}</span>
                 <button class="ml-btn ml-btn-delete" data-action="delete" type="button" title="Delete this link">×</button>
               </div>
               <div class="ml-row">
@@ -10988,6 +10980,31 @@
               </div>
               ${bands.join("")}
             </div>`;
+        }
+
+        // The default is the first link that has an address. It only needs
+        // saying once an account has more than one row. The mark lives in
+        // its own slot so it can be redrawn when an address is typed into a
+        // row, without rebuilding the row the operator is still typing in.
+        function defaultMarkHtml(link) {
+          if (links.length < 2) return "";
+          const withUrl = links.filter(l => (l.url || "").trim());
+          if (withUrl.length && withUrl[0].id === link.id) {
+            return `<span class="ml-default-tag" title="{{meeting_link}} fills in this link">Default</span>`;
+          }
+          return (link.url || "").trim()
+            ? `<button class="ml-btn ml-btn-link" data-action="make-default" type="button" title="Use this link for {{meeting_link}}">Make default</button>`
+            : "";
+        }
+        function refreshDefaultMarks() {
+          listEl.querySelectorAll(".ml-card").forEach(card => {
+            const link = links.find(l => l.id === card.dataset.id);
+            const slot = card.querySelector(".ml-default-slot");
+            if (!link || !slot) return;
+            slot.innerHTML = defaultMarkHtml(link);
+            const btn = slot.querySelector("[data-action]");
+            if (btn) btn.addEventListener("click", () => onAction(card, link, btn.dataset.action));
+          });
         }
 
         function cardFor(linkId) {
@@ -11016,6 +11033,7 @@
                   const copyBtn = card.querySelector('[data-action="copy"]');
                   if (copyBtn) copyBtn.disabled = !newVal;
                   window.defaultMeetingLink.set(links);
+                  refreshDefaultMarks();
                   // A HubSpot connection follows the address on its row:
                   // a new address means a different link to listen on.
                   const integ = link.integration_id ? integrations[link.integration_id] : null;

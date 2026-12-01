@@ -5801,6 +5801,8 @@ textarea.fu-preview-edit:focus { border-color: var(--navy); }
   font-weight: 600;
   white-space: nowrap;
 }
+.ml-default-slot { display: flex; align-items: center; }
+.ml-default-slot:empty { display: none; }
 .ml-token-hint { display: block; margin-top: 4px; }
 .ml-token-now { font-weight: 600; overflow-wrap: anywhere; }
 .ml-token-now.is-missing { color: #a15c00; }
