@@ -2409,10 +2409,27 @@
         // stopPropagation doesn't silently navigate. Renaming the
         // account no longer happens here; it's done from the per-account
         // page now (pencil button next to the H1).
+        //
+        // Rows are not real links, so the browser's own "open in a new
+        // tab" never applied to them. openAccount gives them the same
+        // behaviour as a link: Ctrl / Cmd / Shift + click and middle-click
+        // open a new tab, a plain click stays in this one (Austin,
+        // 2026-12-01).
+        const openAccount = (e, url) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) window.open(url, "_blank", "noopener");
+          else window.location.href = url;
+        };
+        // Middle-click arrives as "auxclick", and on Windows its mousedown
+        // starts autoscroll unless it is cancelled.
+        const onRowOpen = (el, handler) => {
+          el.addEventListener("click", handler);
+          el.addEventListener("auxclick", (e) => { if (e.button === 1) handler(e); });
+          el.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
+        };
         tbodyEl.querySelectorAll("tr[data-client-id]").forEach(tr => {
-          tr.addEventListener("click", (e) => {
+          onRowOpen(tr, (e) => {
             if (e.target.closest(".editable, .col-actions, .service-cell, .integration-cell")) return;
-            window.location.href = `/account/?id=${encodeURIComponent(tr.dataset.clientId)}`;
+            openAccount(e, `/account/?id=${encodeURIComponent(tr.dataset.clientId)}`);
           });
         });
         tbodyEl.querySelectorAll(".editable").forEach(wireEditable);
@@ -2423,9 +2440,9 @@
           });
         });
         tbodyEl.querySelectorAll(".integration-cell").forEach(td => {
-          td.addEventListener("click", (e) => {
+          onRowOpen(td, (e) => {
             e.stopPropagation();
-            window.location.href = `/account/?id=${encodeURIComponent(td.closest("tr").dataset.clientId)}#meeting-links`;
+            openAccount(e, `/account/?id=${encodeURIComponent(td.closest("tr").dataset.clientId)}#meeting-links`);
           });
         });
         tbodyEl.querySelectorAll(".btn-row-action").forEach(wireRowAction);
