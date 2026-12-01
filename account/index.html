@@ -1897,8 +1897,26 @@
 
           const dealMarkers = {
             id: "dealMarkers",
+            // Hovering anywhere on a gem (or its stem) shows that day's details.
+            // The chart's own hover only looks at the cursor's exact column, and
+            // a gem is wider than a column, so without this you had to sit
+            // right on the stem. The boxes are recorded as the gems are drawn.
+            afterEvent(ch, args) {
+              const e = args.event;
+              if (!e || (e.type !== "mousemove" && e.type !== "click") || !ch.$gems) return;
+              const hit = ch.$gems.find(g => e.x >= g.x0 && e.x <= g.x1 && e.y >= g.y0 && e.y <= g.y1);
+              if (!hit) return;
+              const els = [];
+              ch.data.datasets.forEach((ds, di) => {
+                if (ch.isDatasetVisible(di) && ds.data[hit.index] != null) els.push({ datasetIndex: di, index: hit.index });
+              });
+              ch.setActiveElements(els);
+              ch.tooltip.setActiveElements(els, { x: hit.px, y: hit.py });
+              args.changed = true;
+            },
             afterDatasetsDraw(ch) {
               const y1 = ch.scales.y1, x = ch.scales.x, area = ch.chartArea, ctx = ch.ctx;
+              ch.$gems = [];
               if (!y1 || !x) return;
               ch.data.datasets.forEach((ds, di) => {
                 if (!ds._money || !ch.isDatasetVisible(di)) return;
@@ -1912,6 +1930,9 @@
                   const px = x.getPixelForValue(i);
                   const py = Math.max(area.top + H / 2 + 6, y1.getPixelForValue(v));
                   const top = py - H / 2, gird = py - H * 0.16, tip = py + H / 2;
+                  // hover targets: the gem with a little slack, and the stem
+                  ch.$gems.push({ index: i, px, py, x0: px - w - 4, x1: px + w + 4, y0: top - 4, y1: tip + 2 });
+                  ch.$gems.push({ index: i, px, py, x0: px - 5, x1: px + 5, y0: tip, y1: area.bottom });
                   const P = (dx, y) => [px + dx, y];
                   const outline = [P(-w * 0.58, top), P(w * 0.58, top), P(w, gird), P(0, tip), P(-w, gird)];
                   const facets = [
