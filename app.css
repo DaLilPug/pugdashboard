@@ -1155,6 +1155,11 @@ body.login-body {
   border-top: 1px solid rgba(1, 58, 82, 0.10);
   justify-content: space-between;
 }
+/* One gap under every title on the Summary tab. "Activity" sets it: its
+   row holds the date pills, which leave 26px before the table. Traction
+   and Revenue have a bare title, so they get the same 26px as a margin
+   (Austin, 2026-12-02). */
+#panel-summary .sum-title-gap { margin-bottom: 26px; }
 .summary-panel .sum-chart-break h2.sum-chart-title {
   font-family: Montserrat, sans-serif;
   font-weight: 700;

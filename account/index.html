@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120204" />
+  <link rel="stylesheet" href="/app.css?v=2026120205" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -170,7 +170,7 @@
         <!-- The chart gets its own title, in the same style as "Activity" and
              "Revenue", so the section label that ends the table above is not
              read as the chart's heading (Austin, 2026-12-02). -->
-        <div class="chart-head chart-head-inline sum-chart-break">
+        <div class="chart-head chart-head-inline sum-chart-break sum-title-gap">
           <h2 class="sum-chart-title">Traction</h2>
           <div id="sum-legend" class="chart-legend"></div>
         </div>
@@ -185,7 +185,7 @@
            booking, and 611 prospects currently hold more than one booking, so
            summing rows would count those twice. -->
       <section class="panel-card">
-        <div class="panel-card-head">
+        <div class="panel-card-head sum-title-gap">
           <h2>Revenue</h2>
         </div>
         <div id="sum-revenue" class="sum-revenue"><div class="loading">Loading…</div></div>
