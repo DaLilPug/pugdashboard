@@ -1147,12 +1147,22 @@ body.login-body {
 /* The Summary card stacks the monthly table and the chart. The chart opens
    with a small subhead and some air above it. */
 /* The soft break between the table and the chart: space, a hairline, space.
-   The legend sits alone on the right, just under the line. */
+   Under the line the chart opens the way the card does: its title on the
+   left, its legend on the right. */
 .summary-panel .sum-chart-break {
   margin-top: 34px;
   padding-top: 22px;
   border-top: 1px solid rgba(1, 58, 82, 0.10);
-  justify-content: flex-end;
+  justify-content: space-between;
+}
+.summary-panel .sum-chart-break h2.sum-chart-title {
+  font-family: Montserrat, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--navy, #013A52);
+  margin: 0;
 }
 /* Analysis: Trends by Period sits under the Period Comparison table in one card. */
 .an-trends-head { margin-top: 26px; justify-content: flex-start; }
