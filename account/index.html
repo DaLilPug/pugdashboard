@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120209" />
+  <link rel="stylesheet" href="/app.css?v=2026120210" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -3688,7 +3688,7 @@
                 <thead><tr>
                   ${checkHeadHtml("resp")}
                   ${sortTh("resp", "occurred_at", "Received")}
-                  <th>Sent date</th><th>Prospect</th><th>Profile URL</th>
+                  <th>Sent date</th><th>Prospect</th><th class="an-links-col">Profile URL</th>
                   <th>Message sent</th><th>Response</th><th>Sentiment</th>
                   <th class="an-stage-col" title="Responded, Handed off, or Meeting. Picking a later stage logs that event.">Status</th>
                   <th>Notes</th>
@@ -3786,7 +3786,7 @@
                   ${checkHeadHtml("meet")}
                   ${sortTh("meet", "occurred_at", "Booked")}
                   ${sortTh("meet", "meeting_at",  "Meeting date")}
-                  <th>Prospect</th><th>Profile URL</th>
+                  <th>Prospect</th><th class="an-links-col">Profile URL</th>
                   <th class="num an-money-col">Opportunity value</th><th class="num an-money-col">Revenue closed</th>
                   <th>Notes</th>
                   <th class="an-hl-col" title="Highlight"><span class="sr-only">Highlight</span></th>

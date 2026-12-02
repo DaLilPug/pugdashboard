@@ -7332,6 +7332,16 @@ body.is-case-study .pr-timeline-contact,
 body.is-case-study [contenteditable="true"]:empty { display: none !important; }
 body.is-case-study [contenteditable="true"],
 body.is-case-study .pr-event-date-editable { pointer-events: none; cursor: default; }
+/* Columns that can only ever be empty here: no profile links, contact details,
+   ratings, highlights or row selection on a case study (Austin, 2026-12-02). */
+body.is-case-study th.an-links-col,   body.is-case-study td.an-links-cell,
+body.is-case-study th.an-hl-col,      body.is-case-study td.an-hl-cell,
+body.is-case-study th.pr-col-check,   body.is-case-study td.pr-check-cell,
+body.is-case-study th.pr-col-rating,  body.is-case-study td.pr-rating-cell,
+body.is-case-study th.pr-col-email,   body.is-case-study td.pr-email-cell,
+body.is-case-study th.pr-col-phone,   body.is-case-study td.pr-phone-cell,
+body.is-case-study th.pr-col-sn,      body.is-case-study td.pr-sn,
+body.is-case-study th.pr-col-link,    body.is-case-study td.pr-link { display: none; }
 body.is-case-study .fu-due-editable,
 body.is-case-study .pr-notes-display,
 body.is-case-study .pr-sent-edit,
