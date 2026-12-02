@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120205" />
+  <link rel="stylesheet" href="/app.css?v=2026120206" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -228,12 +228,17 @@
 
     <!-- =================== ANALYSIS ===================== -->
     <section id="panel-analysis" class="sub-panel hidden an-scope">
-      <section class="panel-card">
+      <!-- Analysis is laid out as it was before 2026-12-01: the totals as tiles
+           and the running-total chart on top, then Trends by Period, Period
+           Comparison, Daily Activity, Title performance, Initial Message
+           Testing and Health check. Chris opens Success Plan calls on these
+           tiles. The Summary tab keeps its own table and chart (with the deal
+           gems); this chart has none (Austin and Chris, 2026-12-02). -->
+      <section class="panel-card summary-panel">
         <div class="panel-card-head">
-          <h2>Initial Message Testing</h2>
-          <button class="btn-secondary an-filter-toggle" data-an-filters type="button" aria-expanded="false">+ Filters</button>
-          <div class="timeframe-wrap an-filters">
-            <div class="timeframe-pills" id="an-imt-tfpills" data-an-table-pills="imt">
+          <h2>Summary</h2>
+          <div class="timeframe-wrap">
+            <div class="timeframe-pills" id="an-sum-pills">
               <button class="timeframe-pill" data-tf="1w" type="button">1 Week</button>
               <button class="timeframe-pill" data-tf="2w" type="button">2 Weeks</button>
               <button class="timeframe-pill" data-tf="3w" type="button">3 Weeks</button>
@@ -244,19 +249,68 @@
               <button class="timeframe-pill active" data-tf="all" type="button">All Time</button>
             </div>
             <div class="timeframe-custom">
-              <input type="date" class="filter-date" id="an-imt-from" aria-label="Initial message testing from date">
+              <input type="date" class="filter-date" id="an-sum-from" aria-label="From date">
               <span class="timeframe-custom-sep">to</span>
-              <input type="date" class="filter-date" id="an-imt-to" aria-label="Initial message testing to date">
+              <input type="date" class="filter-date" id="an-sum-to" aria-label="To date">
             </div>
           </div>
         </div>
-        <div class="panel-card-sub">How each initial message variation performs, in this card's own timeframe. Message logs from the extension carry the variation selected at log time. Each prospect counts once per variation; responses, positives, and meetings count when they happened after that prospect's first send of it. Live means the text matches a message saved on the Cadence tab right now; the dates are the first and most recent send in this window. Click a message to expand.</div>
-        <div id="an-initmsg"><div class="loading">Loading…</div></div>
+
+        <div id="sum-kpi" class="kpi-strip">
+          <div class="kpi-card"><div class="kpi-label">Loading…</div></div>
+        </div>
+
+        <div class="chart-head chart-head-inline">
+          <h3 class="chart-subhead">Cumulative</h3>
+          <div id="an-sum-legend" class="chart-legend"></div>
+        </div>
+        <div class="chart-container">
+          <canvas id="an-sum-chart"></canvas>
+        </div>
       </section>
 
       <section class="panel-card">
         <div class="panel-card-head">
-          <h2>Title Performance</h2>
+          <h2>Trends by Period</h2>
+          <span class="panel-card-sub">1W → 2W → 3W → 1M → 2M → 3M → All Time</span>
+        </div>
+        <div id="sum-trends" class="trends-grid">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Period Comparison</h2>
+          <span class="panel-card-sub">All metrics across every timeframe</span>
+        </div>
+        <div id="sum-compare" class="period-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- Daily Activity: same metric rows as Period Comparison but with
+           one column per day of the visible week. Reuses the dailyBuckets
+           data already fetched by initSummary's "all" timeframe, so no
+           extra RPC calls. Prev/Next/Today navigate weeks. -->
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Daily Activity</h2>
+          <div class="daily-nav">
+            <button class="daily-nav-btn" data-daily-nav="prev" type="button" aria-label="Previous week">&lt;</button>
+            <span class="daily-nav-label" id="daily-week-label">—</span>
+            <button class="daily-nav-btn" data-daily-nav="next" type="button" aria-label="Next week">&gt;</button>
+            <button class="daily-nav-today" data-daily-nav="today" type="button">Today</button>
+          </div>
+        </div>
+        <div id="sum-daily" class="period-wrap">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-card-head">
+          <h2>Title performance</h2>
           <button class="btn-secondary an-filter-toggle" data-an-filters type="button" aria-expanded="false">+ Filters</button>
           <div class="timeframe-wrap an-filters">
             <div class="fu-view-toggle" role="group" aria-label="Group titles by">
@@ -285,51 +339,37 @@
         <div id="an-titles"><div class="loading">Loading…</div></div>
       </section>
 
-      <!-- Daily Activity: same metric rows as Period Comparison but with
-           one column per day of the visible week. Reuses the dailyBuckets
-           data already fetched by initSummary's "all" timeframe, so no
-           extra RPC calls. Prev/Next/Today navigate weeks. -->
       <section class="panel-card">
         <div class="panel-card-head">
-          <h2>Daily Activity</h2>
-          <div class="daily-nav">
-            <button class="daily-nav-btn" data-daily-nav="prev" type="button" aria-label="Previous week">&lt;</button>
-            <span class="daily-nav-label" id="daily-week-label">—</span>
-            <button class="daily-nav-btn" data-daily-nav="next" type="button" aria-label="Next week">&gt;</button>
-            <button class="daily-nav-today" data-daily-nav="today" type="button">Today</button>
+          <h2>Initial Message Testing</h2>
+          <button class="btn-secondary an-filter-toggle" data-an-filters type="button" aria-expanded="false">+ Filters</button>
+          <div class="timeframe-wrap an-filters">
+            <div class="timeframe-pills" id="an-imt-tfpills" data-an-table-pills="imt">
+              <button class="timeframe-pill" data-tf="1w" type="button">1 Week</button>
+              <button class="timeframe-pill" data-tf="2w" type="button">2 Weeks</button>
+              <button class="timeframe-pill" data-tf="3w" type="button">3 Weeks</button>
+              <button class="timeframe-pill" data-tf="1m" type="button">1 Month</button>
+              <button class="timeframe-pill" data-tf="2m" type="button">2 Months</button>
+              <button class="timeframe-pill" data-tf="3m" type="button">3 Months</button>
+              <button class="timeframe-pill" data-tf="yr" type="button">This Year</button>
+              <button class="timeframe-pill active" data-tf="all" type="button">All Time</button>
+            </div>
+            <div class="timeframe-custom">
+              <input type="date" class="filter-date" id="an-imt-from" aria-label="Initial message testing from date">
+              <span class="timeframe-custom-sep">to</span>
+              <input type="date" class="filter-date" id="an-imt-to" aria-label="Initial message testing to date">
+            </div>
           </div>
         </div>
-        <div id="sum-daily" class="period-wrap">
-          <div class="loading">Loading…</div>
-        </div>
-      </section>
-
-      <!-- Period Comparison and Trends by Period are one card: the same eight
-           timeframes, first as a table and then as the small charts
-           (Austin, 2026-12-01). Both are filled by initSummary. -->
-      <section class="panel-card">
-        <div class="panel-card-head">
-          <h2>Period Comparison</h2>
-          <span class="panel-card-sub">All metrics across every timeframe</span>
-        </div>
-        <div id="sum-compare" class="period-wrap">
-          <div class="loading">Loading…</div>
-        </div>
-
-        <div class="chart-head chart-head-inline an-trends-head">
-          <h3 class="chart-subhead">Trends by Period</h3>
-          <span class="panel-card-sub">1W → 2W → 3W → 1M → 2M → 3M → All Time</span>
-        </div>
-        <div id="sum-trends" class="trends-grid">
-          <div class="loading">Loading…</div>
-        </div>
+        <div class="panel-card-sub">How each initial message variation performs, in this card's own timeframe. Message logs from the extension carry the variation selected at log time. Each prospect counts once per variation; responses, positives, and meetings count when they happened after that prospect's first send of it. Live means the text matches a message saved on the Cadence tab right now; the dates are the first and most recent send in this window. Click a message to expand.</div>
+        <div id="an-initmsg"><div class="loading">Loading…</div></div>
       </section>
 
       <section class="panel-card">
         <div class="panel-card-head">
-          <h2>Health Check</h2>
+          <h2>Health check</h2>
         </div>
-        <div class="panel-card-sub">The funnel scored against Uptown's benchmarks, over the timeframe selected in Title Performance above, with the diagnosis and the lever to pull. <a href="/guides/#benchmarks" target="_blank" rel="noopener">How the benchmarks work</a></div>
+        <div class="panel-card-sub">The funnel scored against Uptown's benchmarks, over the timeframe selected in Title performance above, with the diagnosis and the lever to pull. <a href="/guides/#benchmarks" target="_blank" rel="noopener">How the benchmarks work</a></div>
         <div id="an-bench" class="an-bench-grid"><div class="loading">Loading…</div></div>
         <div id="an-diagnosis"></div>
         <div class="panel-card-sub" id="an-resp-lag"></div>
@@ -1416,6 +1456,7 @@
       // resize() once the panel is visible restores it (measured: 0 -> full
       // height) and is a no-op if Chart.js already handled it.
       let resizeSummaryChart = null;
+      let resizeAnalysisChart = null;
       function initAnalysisOnce() { if (!analysisInited) { analysisInited = true; initAnalysis(); } }
       function initSummaryOnce()  { if (!summaryInited)  { summaryInited  = true; initSummary();  } }
 
@@ -1472,6 +1513,7 @@
         // canvas's parent. No-op if the chart hasn't been built yet; the
         // fetch that builds it will then do so against a visible canvas.
         if (name === "summary" && resizeSummaryChart) resizeSummaryChart();
+        if (name === "analysis" && resizeAnalysisChart) resizeAnalysisChart();
       }
 
       // Resolve the initial tab: URL hash if present and recognized,
@@ -1645,6 +1687,7 @@
           }
 
           renderScoped();
+          renderAnalysisSummary();
           renderTrendsByPeriodCached(trendsEl, summaryByTf);
           renderPeriodComparisonCached(compareEl, summaryByTf);
           renderDailyActivityCached(dailyEl, summaryByTf, dailyWeekStart);
@@ -2284,6 +2327,152 @@
             chart.update();
             renderLegend(root, chart);
           };
+        }
+
+
+        // ---- Analysis tab: the Summary card (tiles + running-total chart) ----
+        // Its own timeframe, separate from the Summary tab's range, as it was
+        // before 2026-12-01. Presets read the per-timeframe totals loadAll
+        // already holds; a From/To pair is fetched fresh.
+        const anPillsEl = document.getElementById("an-sum-pills");
+        const kpiEl     = document.getElementById("sum-kpi");
+        const anCanvas  = document.getElementById("an-sum-chart");
+        const anFromEl  = document.getElementById("an-sum-from");
+        const anToEl    = document.getElementById("an-sum-to");
+        const AN_LAST_TF = `account_${clientId}_tf`;
+        let anTf = localStorage.getItem(AN_LAST_TF) || "all";
+        if (!PRESET_TFS.includes(anTf)) anTf = "all";
+        let anCustom = null;      // the entry for the From/To range, when one is set
+        let anCustomToken = 0;
+        let anChart;
+        resizeAnalysisChart = () => { if (anChart) anChart.resize(); };
+        activatePill(anPillsEl, anTf);
+
+        anPillsEl.addEventListener("click", (e) => {
+          const btn = e.target.closest(".timeframe-pill");
+          if (!btn) return;
+          anTf = btn.dataset.tf;
+          localStorage.setItem(AN_LAST_TF, anTf);
+          activatePill(anPillsEl, anTf);
+          // Preset pills and the custom range are mutually exclusive.
+          anFromEl.value = "";
+          anToEl.value   = "";
+          renderAnalysisSummary();
+        });
+        [anFromEl, anToEl].forEach(el => el.addEventListener("change", applyAnalysisRange));
+
+        async function applyAnalysisRange() {
+          const from = anFromEl.value, to = anToEl.value;
+          if (!from || !to) return;
+          const [lo, hi] = from <= to ? [from, to] : [to, from];
+          // Only the newest request may render.
+          const token = ++anCustomToken;
+          anTf = "custom";
+          activatePill(anPillsEl, "custom"); // matches no pill = all inactive
+          kpiEl.innerHTML = `<div class="kpi-card"><div class="kpi-label">Loading…</div></div>`;
+          try {
+            const entry = await fetchSummaryForRange(
+              new Date(`${lo}T00:00:00`).toISOString(),
+              new Date(`${hi}T23:59:59.999`).toISOString()
+            );
+            if (token !== anCustomToken) return;
+            anCustom = entry;
+            if (anTf === "custom") renderAnalysisSummary();
+          } catch (err) {
+            if (token !== anCustomToken) return;
+            kpiEl.innerHTML = `<div class="placeholder"><strong>Couldn't load that date range</strong>${esc(err.message || "")}</div>`;
+          }
+        }
+
+        function renderAnalysisSummary() {
+          const entry = anTf === "custom" ? anCustom : (summaryByTf && summaryByTf[anTf]);
+          if (!entry) return;
+          renderKpis(kpiEl, entry.metrics);
+          if (typeof Chart === "undefined") {
+            setTimeout(() => drawAnalysisChart(anCanvas, entry.dailyBuckets), 200);
+          } else {
+            drawAnalysisChart(anCanvas, entry.dailyBuckets);
+          }
+        }
+
+        function drawAnalysisChart(canvas, buckets) {
+          if (typeof Chart === "undefined") return;
+          const days = buckets.map(b => b.day);
+          const series = {
+            connection:0, message:0, response:0, positive:0, meeting:0,
+            reg_followup:0, pos_followup:0, inmail:0, retargeting:0,
+          };
+          const pts = {
+            connection:[], message:[], response:[], positive:[], meeting:[],
+            reg_followup:[], pos_followup:[], inmail:[], retargeting:[],
+          };
+          for (const b of buckets) {
+            for (const k of Object.keys(series)) {
+              series[k] += (b[k] || 0);
+              pts[k].push(series[k]);
+            }
+          }
+
+          const SERIES = [
+            { label: "Connections",         data: pts.connection,    color: "#3b9fd4", hidden: false, optional: false },
+            { label: "Messages",            data: pts.message,       color: "#6B9AB8", hidden: false, optional: false },
+            { label: "Responses",           data: pts.response,      color: "#A8B4C4", hidden: false, optional: false },
+            { label: "Positive Responses",  data: pts.positive,      color: "#d97706", hidden: false, optional: false },
+            { label: "Meetings booked",     data: pts.meeting,       color: "#1EB683", hidden: false, optional: false },
+            { label: "Regular Follow Ups",  data: pts.reg_followup,  color: "#7C5CD3", hidden: true,  optional: true  },
+            { label: "Positive Follow Ups", data: pts.pos_followup,  color: "#C24FA5", hidden: true,  optional: true  },
+            { label: "InMails",             data: pts.inmail,        color: "#1B7F8C", hidden: true,  optional: true  },
+            { label: "Retargeting",         data: pts.retargeting,   color: "#B07A2F", hidden: true,  optional: true  },
+          ];
+
+          if (anChart) anChart.destroy();
+          anChart = new Chart(canvas, {
+            type: "line",
+            data: {
+              labels: days,
+              datasets: SERIES.map(s => ({
+                label:           s.label,
+                data:            s.data,
+                borderColor:     s.color,
+                backgroundColor: s.color + "18",
+                fill:            true,
+                tension:         0.35,
+                borderWidth:     2,
+                pointRadius:     days.length > 60 ? 0 : 2,
+                pointHoverRadius:4,
+                hidden:          s.hidden,
+                _optional:       s.optional,
+              })),
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: "index", intersect: false },
+              plugins: {
+                legend:  { display: false },
+                tooltip: { titleFont: { family: "Montserrat" }, bodyFont: { family: "Inter" } },
+              },
+              scales: {
+                x: {
+                  ticks: {
+                    font: { family: "Inter", size: 10 },
+                    maxRotation: 0,
+                    autoSkip: true,
+                    maxTicksLimit: 10,
+                    callback: function(value) {
+                      const raw = this.getLabelForValue(value);
+                      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw));
+                      return m ? `${m[2]}/${m[3]}/${m[1]}` : raw;
+                    },
+                  },
+                  grid: { display: false },
+                },
+                y: { beginAtZero: true, ticks: { font: { family: "Inter", size: 10 } }, grid: { color: "rgba(1,58,82,.06)" } },
+              },
+            },
+          });
+
+          renderLegend(document.getElementById("an-sum-legend"), anChart);
         }
 
         function renderKpis(root, t) {
