@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120103" />
+  <link rel="stylesheet" href="/app.css?v=2026120201" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -8548,9 +8548,26 @@
           { label: "Retargeting",         key: "retgt",       isRate: false },
         ];
 
+        // Open / closed lives in the same set as the expanded months, under
+        // a key no month can have.
+        const EXTRAS_KEY = "extras";
+        const extrasOpen = expanded.has(EXTRAS_KEY);
+        const headerAt   = rowDefs.findIndex(d => d.sectionHeader);
+        const shownDefs  = extrasOpen || headerAt < 0 ? rowDefs : rowDefs.slice(0, headerAt + 1);
+
         const buildRow = (def) => {
           if (def.sectionHeader) {
-            return `<tr class="period-section-row"><th colspan="${cols.length + 2}">${esc(def.sectionHeader)}</th></tr>`;
+            // The section opens and closes like a month does. It starts
+            // closed: most accounts have little or nothing in these rows,
+            // and a block of zeros reads as a gap (Austin, 2026-12-01;
+            // open by default once the rows are worth showing).
+            const sign  = extrasOpen ? "&minus;" : "+";
+            const title = `${extrasOpen ? "Hide" : "Show"} ${def.sectionHeader}`;
+            return `<tr class="period-section-row"><th colspan="${cols.length + 2}">
+              <button class="mon-exp" data-mon-exp="${EXTRAS_KEY}" type="button"
+                      aria-expanded="${extrasOpen}" title="${esc(title)}" aria-label="${esc(title)}">${sign}</button>
+              <span class="period-section-label">${esc(def.sectionHeader)}</span>
+            </th></tr>`;
           }
           const { label, key, isRate } = def;
           const cells = cols.map(c => {
@@ -8600,7 +8617,7 @@
             <thead>
               <tr><th></th><th class="period-all">${esc(totalLabel || "All Time")}</th>${headCells}</tr>
             </thead>
-            <tbody>${rowDefs.map(buildRow).join("")}</tbody>
+            <tbody>${shownDefs.map(buildRow).join("")}</tbody>
           </table>
         `;
       }
