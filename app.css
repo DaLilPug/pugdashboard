@@ -7342,6 +7342,10 @@ body.is-case-study th.pr-col-email,   body.is-case-study td.pr-email-cell,
 body.is-case-study th.pr-col-phone,   body.is-case-study td.pr-phone-cell,
 body.is-case-study th.pr-col-sn,      body.is-case-study td.pr-sn,
 body.is-case-study th.pr-col-link,    body.is-case-study td.pr-link { display: none; }
+/* ...and the filters for them. */
+body.is-case-study .an-hl-filter,
+body.is-case-study .pr-filter-group:has(#pr-task-filter),
+body.is-case-study .pr-filter-group:has(#pr-rating-filter) { display: none; }
 body.is-case-study .fu-due-editable,
 body.is-case-study .pr-notes-display,
 body.is-case-study .pr-sent-edit,
