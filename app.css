@@ -1252,6 +1252,13 @@ body.login-body {
   user-select: none;
   transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
 }
+/* The same toggle beside the Summary table's "Additional Outreach" label. */
+.legend-toggle.period-section-toggle {
+  margin-left: 8px;
+  vertical-align: middle;
+  text-transform: none;
+  letter-spacing: 0;
+}
 .legend-toggle:hover {
   color: var(--navy, #013A52);
   border-color: rgba(1, 58, 82, 0.55);

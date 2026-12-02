@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120201" />
+  <link rel="stylesheet" href="/app.css?v=2026120202" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -8563,10 +8563,12 @@
             // open by default once the rows are worth showing).
             const sign  = extrasOpen ? "&minus;" : "+";
             const title = `${extrasOpen ? "Hide" : "Show"} ${def.sectionHeader}`;
+            // Same dashed round "+" as the chart legend's, to the right
+            // of the label (Austin, 2026-12-02).
             return `<tr class="period-section-row"><th colspan="${cols.length + 2}">
-              <button class="mon-exp" data-mon-exp="${EXTRAS_KEY}" type="button"
-                      aria-expanded="${extrasOpen}" title="${esc(title)}" aria-label="${esc(title)}">${sign}</button>
               <span class="period-section-label">${esc(def.sectionHeader)}</span>
+              <button class="legend-toggle period-section-toggle" data-mon-exp="${EXTRAS_KEY}" type="button"
+                      aria-expanded="${extrasOpen}" title="${esc(title)}" aria-label="${esc(title)}">${sign}</button>
             </th></tr>`;
           }
           const { label, key, isRate } = def;
