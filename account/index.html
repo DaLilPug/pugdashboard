@@ -1245,7 +1245,6 @@
           // rule is the organization's, not the seat's (Austin, 2026-12-02).
           // The database refuses every change from such a link on its own
           // (case_study_readonly_guard); this only shapes what is shown.
-          // The one per-seat choice is whether revenue is part of the story.
           sb.sbFetch("/rest/v1/rpc/is_case_study_client", {
             method: "POST", body: JSON.stringify({ p_client_id: clientId }),
           }).then(async (yes) => {
@@ -1264,10 +1263,12 @@
               if (allPill && !allPill.classList.contains("active")) allPill.click();
               try { if (resizeAnalysisChart) resizeAnalysisChart(); } catch (_) {}
             }
+            // The money shows only when the seat has closed revenue. No
+            // per-seat setting: the data decides (Austin, 2026-12-02).
             const rows = await sb.sbFetch(
-              `/rest/v1/clients?id=eq.${encodeURIComponent(clientId)}&select=case_study_show_revenue&limit=1`
+              `/rest/v1/prospects?client_id=eq.${encodeURIComponent(clientId)}&revenue_closed=gt.0&select=id&limit=1`
             ).catch(() => []);
-            if (rows && rows[0] && rows[0].case_study_show_revenue) document.body.classList.add("cs-revenue");
+            if (rows && rows.length) document.body.classList.add("cs-revenue");
           }).catch(() => {});
           const strip = document.getElementById("sub-tabs");
           shareHiddenTabs = [...strip.querySelectorAll(".sub-tab[data-internal]")]
