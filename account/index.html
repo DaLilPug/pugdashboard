@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120207" />
+  <link rel="stylesheet" href="/app.css?v=2026120208" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -165,7 +165,6 @@
         <!-- Case study seats only (a share link on a seat in the Case Studies
              organization): the totals as tiles stand in for the table and
              the chart. Hidden everywhere else by app.css. -->
-        <div id="cs-kpi" class="kpi-strip"></div>
         <div id="sum-monthly" class="period-wrap"><div class="loading">Loading…</div></div>
 
         <!-- No labels on the table or the chart: the card title covers both,
@@ -237,7 +236,7 @@
            Testing and Health check. Chris opens Success Plan calls on these
            tiles. The Summary tab keeps its own table and chart (with the deal
            gems); this chart has none (Austin and Chris, 2026-12-02). -->
-      <section class="panel-card summary-panel">
+      <section class="panel-card summary-panel" id="an-summary-card">
         <div class="panel-card-head">
           <h2>Summary</h2>
           <div class="timeframe-wrap">
@@ -1252,6 +1251,19 @@
           }).then(async (yes) => {
             if (yes !== true) return;
             document.body.classList.add("is-case-study");
+            // The Summary tab of a case study IS the top of the Analysis tab
+            // (timeframe, the number tiles, the running-total chart): the
+            // same card, moved, so the two can never drift (Austin, 2026-12-02).
+            const card = document.getElementById("an-summary-card");
+            const sumPanel = document.getElementById("panel-summary");
+            if (card && sumPanel) {
+              sumPanel.insertBefore(card, sumPanel.firstChild);
+              // A case study always opens on All Time, whatever was picked last visit.
+              try { localStorage.setItem(`account_${clientId}_tf`, "all"); } catch (_) {}
+              const allPill = card.querySelector('.timeframe-pill[data-tf="all"]');
+              if (allPill && !allPill.classList.contains("active")) allPill.click();
+              try { if (resizeAnalysisChart) resizeAnalysisChart(); } catch (_) {}
+            }
             const rows = await sb.sbFetch(
               `/rest/v1/clients?id=eq.${encodeURIComponent(clientId)}&select=case_study_show_revenue&limit=1`
             ).catch(() => []);
@@ -1532,7 +1544,7 @@
         // canvas's parent. No-op if the chart hasn't been built yet; the
         // fetch that builds it will then do so against a visible canvas.
         if (name === "summary" && resizeSummaryChart) resizeSummaryChart();
-        if (name === "analysis" && resizeAnalysisChart) resizeAnalysisChart();
+        if ((name === "analysis" || name === "summary") && resizeAnalysisChart) resizeAnalysisChart();
       }
 
       // Resolve the initial tab: URL hash if present and recognized,
@@ -1893,8 +1905,6 @@
           renderMonthlyActivityCached(monthlyEl, summaryByTf, monthlyExpanded, range, rangeLabel());
           renderRevenue();
           // The case study page's tiles: the whole seat, always.
-          const csKpiEl = document.getElementById("cs-kpi");
-          if (csKpiEl && summaryByTf.all.metrics) renderKpis(csKpiEl, summaryByTf.all.metrics);
           const buckets = bucketsInRange();
           if (typeof Chart === "undefined") {
             setTimeout(() => drawChartFromBuckets(canvas, buckets), 200);
