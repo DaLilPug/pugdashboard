@@ -7264,6 +7264,76 @@ body.header-drawer-open { overflow: hidden; }
    initShare() once the session is known to belong to a share user. */
 body.is-share-view .sub-tab[data-internal] { display: none; }
 
+/* ==============================================================
+   Case study page: a share link on a seat in the Case Studies
+   organization (body.is-case-study, set in account/index.html).
+   Look, don't touch. Summary is the totals as tiles; the money only
+   shows where that case study is about revenue (body.cs-revenue).
+   The database refuses changes from these links by itself; these
+   rules only take the controls off the screen.
+   ============================================================== */
+body:not(.is-case-study) #cs-kpi { display: none; }
+body.is-case-study .summary-panel .timeframe-wrap,
+body.is-case-study #sum-monthly,
+body.is-case-study .summary-panel .sum-chart-break,
+body.is-case-study .summary-panel .chart-container { display: none; }
+body.is-case-study .summary-panel .panel-card-head { margin-bottom: 26px; }
+body.is-case-study:not(.cs-revenue) .sum-revenue-card,
+body.is-case-study:not(.cs-revenue) th.an-money-col,
+body.is-case-study:not(.cs-revenue) td.an-money-cell { display: none; }
+/* nothing to take away, nothing to change */
+body.is-case-study #pr-export,
+body.is-case-study .pr-bulk-bar,
+body.is-case-study [data-an-copy],
+body.is-case-study [data-an-delete] { display: none !important; }
+body.is-case-study .an-money-display { pointer-events: none; cursor: default; }
+body.is-case-study .an-money-empty { visibility: hidden; }
+/* Nothing on a case study link can be changed (the database refuses it too:
+   pugextension/supabase/add_case_study_org.sql). Filters, sorting, search and
+   the timeframe stay usable. */
+body.is-case-study .pr-check-all,
+body.is-case-study .pr-check,
+body.is-case-study .an-hl-dot,
+body.is-case-study .pr-thumb,
+body.is-case-study .pr-enrich-btn,
+body.is-case-study .pr-notes-empty,
+body.is-case-study .an-date-unset,
+body.is-case-study .ml-btn-delete,
+body.is-case-study .ml-btn-connect,
+body.is-case-study .ml-btn-link,
+body.is-case-study .ml-btn-primary,
+body.is-case-study .ml-default-slot button,
+body.is-case-study #ml-add,
+body.is-case-study #api-key-generate,
+body.is-case-study #hubspot-connect-btn,
+body.is-case-study #zapier-connect-link,
+body.is-case-study #account-name-edit-btn,
+body.is-case-study #share-btn,
+body.is-case-study .cp-actions,
+body.is-case-study .cp-menu-wrap,
+body.is-case-study .cp-msg-del,
+body.is-case-study .cp-reply,
+body.is-case-study .cp-addcomment,
+body.is-case-study .cp-addpost,
+body.is-case-study .cp-conn-warn,
+body.is-case-study [data-act="connect"],
+body.is-case-study [data-act="reply"],
+body.is-case-study [data-act="resolve"],
+body.is-case-study [data-act="reopen"],
+body.is-case-study [data-act="new"],
+body.is-case-study [data-act="external"],
+body.is-case-study [data-act="refreshpost"] { display: none !important; }
+body.is-case-study .fu-due-editable,
+body.is-case-study .pr-notes-display,
+body.is-case-study .pr-sent-edit,
+body.is-case-study .ml-input { pointer-events: none; }
+body.is-case-study .fu-due-editable { cursor: default; border-bottom: 0; }
+body.is-case-study .pr-sent-edit { appearance: none; -webkit-appearance: none; background-image: none; padding-right: 8px; }
+/* The whole note shows: nobody can click in to read the rest. */
+body.is-case-study .pr-notes-display { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; cursor: default; }
+body.is-case-study .ml-input { border-color: transparent; background: transparent; }
+
+
 /* ---- Monthly Activity (Summary tab) --------------------------------
    Reuses .period-table wholesale; these rules only add what months need
    that days didn't. Two differences drive all of it: the table can grow

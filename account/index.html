@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120206" />
+  <link rel="stylesheet" href="/app.css?v=2026120207" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -163,6 +163,10 @@
         <!-- Labels name the slice, never the math or the dates: the filter above
              says which dates, so "Monthly" / "Cumulative" / "All time" in a
              title would go stale the moment it moves (Austin, 2026-12-01). -->
+        <!-- Case study seats only (a share link on a seat in the Case Studies
+             organization): the totals as tiles stand in for the table and
+             the chart. Hidden everywhere else by app.css. -->
+        <div id="cs-kpi" class="kpi-strip"></div>
         <div id="sum-monthly" class="period-wrap"><div class="loading">Loading…</div></div>
 
         <!-- No labels on the table or the chart: the card title covers both,
@@ -184,7 +188,7 @@
            rows: the money lives on the prospect while Meetings has one row per
            booking, and 611 prospects currently hold more than one booking, so
            summing rows would count those twice. -->
-      <section class="panel-card">
+      <section class="panel-card sum-revenue-card">
         <div class="panel-card-head sum-title-gap">
           <h2>Revenue</h2>
         </div>
@@ -1238,6 +1242,22 @@
           // passes has_client_access, so the data behind these tabs stays
           // fetchable. Austin's call - clients aren't expected to go digging.
           document.body.classList.add("is-share-view");
+          // Case study seats. Every seat in the Case Studies organization
+          // shows the same trimmed, look-only page on its share link; the
+          // rule is the organization's, not the seat's (Austin, 2026-12-02).
+          // The database refuses every change from such a link on its own
+          // (case_study_readonly_guard); this only shapes what is shown.
+          // The one per-seat choice is whether revenue is part of the story.
+          sb.sbFetch("/rest/v1/rpc/is_case_study_client", {
+            method: "POST", body: JSON.stringify({ p_client_id: clientId }),
+          }).then(async (yes) => {
+            if (yes !== true) return;
+            document.body.classList.add("is-case-study");
+            const rows = await sb.sbFetch(
+              `/rest/v1/clients?id=eq.${encodeURIComponent(clientId)}&select=case_study_show_revenue&limit=1`
+            ).catch(() => []);
+            if (rows && rows[0] && rows[0].case_study_show_revenue) document.body.classList.add("cs-revenue");
+          }).catch(() => {});
           const strip = document.getElementById("sub-tabs");
           shareHiddenTabs = [...strip.querySelectorAll(".sub-tab[data-internal]")]
             .map(b => { const t = b.dataset.tab; b.remove(); return t; });
@@ -1889,6 +1909,9 @@
           if (!summaryByTf?.all) return;
           renderMonthlyActivityCached(monthlyEl, summaryByTf, monthlyExpanded, range, rangeLabel());
           renderRevenue();
+          // The case study page's tiles: the whole seat, always.
+          const csKpiEl = document.getElementById("cs-kpi");
+          if (csKpiEl && summaryByTf.all.metrics) renderKpis(csKpiEl, summaryByTf.all.metrics);
           const buckets = bucketsInRange();
           if (typeof Chart === "undefined") {
             setTimeout(() => drawChartFromBuckets(canvas, buckets), 200);
@@ -3770,7 +3793,7 @@
                   ${sortTh("meet", "occurred_at", "Booked")}
                   ${sortTh("meet", "meeting_at",  "Meeting date")}
                   <th>Prospect</th><th>Profile URL</th>
-                  <th class="num">Opportunity value</th><th class="num">Revenue closed</th>
+                  <th class="num an-money-col">Opportunity value</th><th class="num an-money-col">Revenue closed</th>
                   <th>Notes</th>
                   <th class="an-hl-col" title="Highlight"><span class="sr-only">Highlight</span></th>
                 </tr></thead>
