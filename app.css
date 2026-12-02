@@ -1252,7 +1252,19 @@ body.login-body {
   user-select: none;
   transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
 }
-/* The same toggle beside the Summary table's "Additional Outreach" label. */
+/* Summary table: the top-left cell names the block, in the same small
+   caps as the section label under it. */
+.period-table.mon-table thead th.mon-corner {
+  text-align: left;
+  padding-left: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8899a6;
+  white-space: nowrap;
+}
+/* The same toggle beside the Summary table's section label. */
 .legend-toggle.period-section-toggle {
   margin-left: 8px;
   vertical-align: middle;

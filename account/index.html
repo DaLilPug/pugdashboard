@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!-- ?v= is bumped whenever this page needs new rules from app.css, so the browser
        never pairs the new page with a styling file it saved earlier. -->
-  <link rel="stylesheet" href="/app.css?v=2026120202" />
+  <link rel="stylesheet" href="/app.css?v=2026120203" />
   <link rel="stylesheet" href="/account/content-posts.css?v=29" />
   <!-- Chart.js for the cumulative chart. ~70KB gz. Loaded from jsdelivr. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -8541,7 +8541,7 @@
           { label: "Pos. Response Rate",  key: "posRespRate", isRate: true  },
           { label: "Meetings Booked",     key: "meet",        isRate: false },
           { label: "Pos. Booking Rate",   key: "posBookRate", isRate: true  },
-          { sectionHeader: "Additional Outreach" },
+          { sectionHeader: "More Outreach" },
           { label: "Regular Follow Ups",  key: "regFu",       isRate: false },
           { label: "Positive Follow Ups", key: "posFu",       isRate: false },
           { label: "InMails",             key: "inmail",      isRate: false },
@@ -8617,7 +8617,7 @@
         root.innerHTML = `
           <table class="period-table mon-table">
             <thead>
-              <tr><th></th><th class="period-all">${esc(totalLabel || "All Time")}</th>${headCells}</tr>
+              <tr><th class="mon-corner">LinkedIn Outreach</th><th class="period-all">${esc(totalLabel || "All Time")}</th>${headCells}</tr>
             </thead>
             <tbody>${shownDefs.map(buildRow).join("")}</tbody>
           </table>
