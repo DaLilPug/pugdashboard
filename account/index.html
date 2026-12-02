@@ -148,7 +148,6 @@
               <button class="timeframe-pill" data-tf="1m" type="button">1 Month</button>
               <button class="timeframe-pill" data-tf="2m" type="button">2 Months</button>
               <button class="timeframe-pill" data-tf="3m" type="button">3 Months</button>
-              <button class="timeframe-pill" data-tf="f90" type="button" title="The account's first 90 days of activity">First 90 Days</button>
               <button class="timeframe-pill" data-tf="yr" type="button">This Year</button>
               <button class="timeframe-pill active" data-tf="all" type="button">All Time</button>
             </div>
@@ -1597,12 +1596,12 @@
           return { lo: since ? chicagoDay(since) : null, hi: null };
         }
         // Mirror the range into the URL so the address bar is a link to
-        // exactly this view. Custom and First 90 Days are written as dates,
-        // so the link stays fixed; rolling presets are written by name.
+        // exactly this view. A custom range is written as dates, so the link
+        // stays fixed; rolling presets are written by name.
         function writeRangeToUrl() {
           const qs = new URLSearchParams(location.search);
           qs.delete("from"); qs.delete("to"); qs.delete("range");
-          if ((tf === "custom" || tf === "f90") && range.lo && range.hi) {
+          if (tf === "custom" && range.lo && range.hi) {
             qs.set("from", range.lo); qs.set("to", range.hi);
           } else if (tf !== "all" && PRESET_TFS.includes(tf)) {
             qs.set("range", tf);
@@ -1623,7 +1622,6 @@
         pillsEl.addEventListener("click", (e) => {
           const btn = e.target.closest(".timeframe-pill");
           if (!btn) return;
-          if (btn.dataset.tf === "f90") { applyFirst90(); return; }
           tf = btn.dataset.tf;
           range = presetRange(tf);
           activatePill(pillsEl, tf);
@@ -1635,36 +1633,23 @@
           if (summaryByTf) renderScoped();
         });
 
-        // First 90 Days: day one is the account's first day with any
-        // activity, taken from the all-time buckets already loaded. It is a
-        // fixed pair of dates, so it fills the From/To boxes and goes into
-        // the link as dates.
-        function applyFirst90() {
-          const first = summaryByTf?.all?.dailyBuckets?.[0]?.day;
-          if (!first) return;
-          fromEl.value = first;
-          toEl.value   = addDaysStr(first, 89);
-          applyCustomRange("f90");
-        }
-
         // Custom From/To range. Fires once BOTH dates are set. Nothing is
         // fetched: the table and chart are cut from the all-time daily
         // buckets already on the page, so a range is instant and the two
-        // can never disagree. tf = "custom" / "f90" lives in the URL, not
+        // can never disagree. tf = "custom" lives in the URL, not
         // in the browser's memory.
         const fromEl = document.getElementById("sum-from");
         const toEl   = document.getElementById("sum-to");
-        [fromEl, toEl].forEach(el => el.addEventListener("change", () => applyCustomRange("custom")));
+        [fromEl, toEl].forEach(el => el.addEventListener("change", applyCustomRange));
 
-        function applyCustomRange(pillKey) {
+        function applyCustomRange() {
           const from = fromEl.value, to = toEl.value;
           if (!from || !to) return;
-          const key = pillKey === "f90" ? "f90" : "custom";
           // Backwards pair still works - run the earlier day first.
           const [lo, hi] = from <= to ? [from, to] : [to, from];
-          tf = key;
+          tf = "custom";
           range = { lo, hi };
-          activatePill(pillsEl, key); // "custom" matches no pill = all inactive
+          activatePill(pillsEl, "custom"); // "custom" matches no pill = all inactive
           writeRangeToUrl();
           if (summaryByTf) renderScoped();
         }
@@ -1718,9 +1703,7 @@
           const qFrom = qs.get("from"), qTo = qs.get("to"), qRange = qs.get("range");
           if (DAY_RE.test(qFrom || "") && DAY_RE.test(qTo || "")) {
             fromEl.value = qFrom; toEl.value = qTo;
-            applyCustomRange("custom");
-          } else if (qRange === "f90") {
-            applyFirst90();
+            applyCustomRange();
           } else if (qRange && qRange !== "all" && PRESET_TFS.includes(qRange)) {
             tf = qRange;
             range = presetRange(tf);
