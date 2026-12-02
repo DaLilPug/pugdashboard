@@ -7320,6 +7320,18 @@ body.is-case-study [data-act="reopen"],
 body.is-case-study [data-act="new"],
 body.is-case-study [data-act="external"],
 body.is-case-study [data-act="refreshpost"] { display: none !important; }
+/* The row that opens under a prospect: its history stays, its actions go. */
+body.is-case-study .pr-timeline-actions,
+body.is-case-study .pr-split-bar,
+body.is-case-study .pr-info-form,
+body.is-case-study .pr-response-form,
+body.is-case-study .pr-add-followup-form,
+body.is-case-study .pr-event-edit-form,
+body.is-case-study .pr-event-actions,
+body.is-case-study .pr-timeline-contact,
+body.is-case-study [contenteditable="true"]:empty { display: none !important; }
+body.is-case-study [contenteditable="true"],
+body.is-case-study .pr-event-date-editable { pointer-events: none; cursor: default; }
 body.is-case-study .fu-due-editable,
 body.is-case-study .pr-notes-display,
 body.is-case-study .pr-sent-edit,
