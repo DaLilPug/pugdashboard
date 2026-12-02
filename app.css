@@ -7346,6 +7346,8 @@ body.is-case-study th.pr-col-link,    body.is-case-study td.pr-link { display: n
 body.is-case-study .an-hl-filter,
 body.is-case-study .pr-filter-group:has(#pr-task-filter),
 body.is-case-study .pr-filter-group:has(#pr-rating-filter) { display: none; }
+/* Posts: the "approve it or leave a comment" line does not apply here. */
+body.is-case-study .cp-sub { display: none; }
 body.is-case-study .fu-due-editable,
 body.is-case-study .pr-notes-display,
 body.is-case-study .pr-sent-edit,
