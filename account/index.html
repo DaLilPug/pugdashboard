@@ -1949,12 +1949,11 @@
             { label: "Retargeting",         data: pts.retargeting,   color: "#B07A2F", hidden: true,  optional: true  },
           ];
 
-          // Deals. Not lines: each amount is a DIAMOND ON A STEM standing on
+          // Deals. Not lines: each amount is a DIAMOND floating over
           // the day its prospect's first meeting was booked, as tall as the
           // amount (Austin, 2026-12-01: "an exciting icon ... in the height
           // and amount"). Opportunity value is an outlined navy cut gem;
-          // revenue closed is a solid green one with a glow and a sparkle. A deal with both
-          // shares one stem. Only for an account that has amounts; ticked by
+          // revenue closed is a solid green one with a glow and a sparkle. Only for an account that has amounts; ticked by
           // default but tucked behind the legend's "+". The two datasets
           // below draw nothing themselves - they carry the per-day amounts
           // for the hover and the legend, and dealMarkers paints them.
@@ -1965,7 +1964,7 @@
                 if (!r[field] || !inRange(r.day)) continue;
                 let i = days.findIndex(d => d >= r.day);    // its day, or the next day drawn
                 if (i < 0) i = days.length - 1;
-                amt[i] = (amt[i] || 0) + r[field];           // same-day deals share a stem
+                amt[i] = (amt[i] || 0) + r[field];           // same-day deals share one gem
                 if (r.who) who[i].push(r.who);
               }
               return { amt, who };
@@ -1979,10 +1978,10 @@
 
           const dealMarkers = {
             id: "dealMarkers",
-            // Hovering anywhere on a gem (or its stem) shows that day's details.
+            // Hovering anywhere on a gem shows that day's details.
             // The chart's own hover only looks at the cursor's exact column, and
             // a gem is wider than a column, so without this you had to sit
-            // right on the stem. The boxes are recorded as the gems are drawn.
+            // right on its centre. The boxes are recorded as the gems are drawn.
             afterEvent(ch, args) {
               const e = args.event;
               if (!e || (e.type !== "mousemove" && e.type !== "click") || !ch.$gems) return;
@@ -2012,9 +2011,8 @@
                   const px = x.getPixelForValue(i);
                   const py = Math.max(area.top + H / 2 + 6, y1.getPixelForValue(v));
                   const top = py - H / 2, gird = py - H * 0.16, tip = py + H / 2;
-                  // hover targets: the gem with a little slack, and the stem
+                  // hover target: the gem with a little slack
                   ch.$gems.push({ index: i, px, py, x0: px - w - 4, x1: px + w + 4, y0: top - 4, y1: tip + 2 });
-                  ch.$gems.push({ index: i, px, py, x0: px - 5, x1: px + 5, y0: tip, y1: area.bottom });
                   const P = (dx, y) => [px + dx, y];
                   const outline = [P(-w * 0.58, top), P(w * 0.58, top), P(w, gird), P(0, tip), P(-w, gird)];
                   const facets = [
@@ -2028,13 +2026,8 @@
                   ];
                   ctx.save();
                   ctx.lineJoin = "round";
-                  // stem, from the date up to the gem's point
-                  ctx.beginPath();
-                  ctx.moveTo(px, area.bottom);
-                  ctx.lineTo(px, tip);
-                  ctx.lineWidth = closed ? 2 : 1.5;
-                  ctx.strokeStyle = closed ? "rgba(16,122,62,.55)" : "rgba(1,58,82,.35)";
-                  ctx.stroke();
+                  // No stem: the gem floats over its day at the height of
+                  // its amount (Austin, 2026-12-03).
                   // body
                   ctx.beginPath();
                   outline.forEach(([ox, oy], k) => k ? ctx.lineTo(ox, oy) : ctx.moveTo(ox, oy));
