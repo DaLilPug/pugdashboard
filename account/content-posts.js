@@ -370,6 +370,9 @@
     const rows = [
       row("Posts", num(inWin.length)),
       row("Impressions", measured.length ? num(imp) : "-"),
+      row("Reactions", sumOf("reactions")),
+      // LinkedIn's own definition for a member's posts: reactions + comments + reposts, over impressions
+      // (checked against LinkedIn's help page 2026-12-03; clicks are part of the Page formula, not this one).
       row("Engagement rate", imp ? (100 * eng / imp).toFixed(1) + "%" : "-"),
       row("Button clicks", sumOf("cta_clicks"), "", "", "Clicks on the profile button shown on posts, such as Visit my website"),
       row("Link clicks", sumOf("link_clicks"), "", "", "Clicks on links inside posts"),

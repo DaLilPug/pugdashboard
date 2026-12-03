@@ -7273,8 +7273,13 @@ body.is-share-view .sub-tab[data-internal] { display: none; }
    rules only take the controls off the screen.
    ============================================================== */
 /* Summary = the top of the Analysis tab. Its card is moved into the Summary
-   panel (account/index.html), and the Summary tab's own Activity card goes. */
-body.is-case-study #panel-summary > .summary-panel:not(#an-summary-card) { display: none; }
+   panel (account/index.html), above the Summary tab's own Activity card. */
+/* Under it, the month-by-month Activity table stays (Austin and Chris, 2026-12-03:
+   anyone who clicks through sees the depth). Its own timeframe and chart go:
+   the card above already has both. The table stays on All Time. */
+body.is-case-study #panel-summary > .summary-panel:not(#an-summary-card) .timeframe-wrap,
+body.is-case-study #panel-summary > .summary-panel:not(#an-summary-card) .sum-chart-break,
+body.is-case-study #panel-summary > .summary-panel:not(#an-summary-card) .chart-container { display: none; }
 body.is-case-study:not(.cs-revenue) .sum-revenue-card,
 body.is-case-study:not(.cs-revenue) th.an-money-col,
 body.is-case-study:not(.cs-revenue) td.an-money-cell { display: none; }
