@@ -1130,9 +1130,13 @@
           text() { return url || "(no meeting link on file)"; },
         };
       })();
-      sb.sbFetch(`/rest/v1/meeting_links?client_id=eq.${encodeURIComponent(clientId)}&select=url&order=sort_order.asc,created_at.asc`)
-        .then(rows => window.defaultMeetingLink.set(rows))
-        .catch(() => {});
+      // .ready lets a list that fills the token on load (the Follow-ups tab)
+      // wait for the link, so a page opened straight on that tab never shows
+      // the no-link wording for an account that has one.
+      window.defaultMeetingLink.ready =
+        sb.sbFetch(`/rest/v1/meeting_links?client_id=eq.${encodeURIComponent(clientId)}&select=url&order=sort_order.asc,created_at.asc`)
+          .then(rows => window.defaultMeetingLink.set(rows))
+          .catch(() => {});
 
       // Fetch the account once — name + cadence for the Cadence tab.
       let client;
@@ -8883,6 +8887,7 @@
           rows = await sb.sbFetch(
             `/rest/v1/tasks_due?client_id=eq.${encodeURIComponent(clientId)}&order=due_at.asc`
           );
+          await window.defaultMeetingLink.ready;
         } catch (err) {
           root.innerHTML = `<div class="placeholder"><strong>Couldn't load follow-ups</strong>${esc(err.message || "")}</div>`;
           return;
@@ -10097,6 +10102,9 @@
         const map = {
           first_name: firstName, firstname: firstName,
           company: row.company || "", title: row.title || "",
+          // The account's default meeting link, read when the task is shown,
+          // so a link changed after the task was queued is the one that goes out.
+          meeting_link: window.defaultMeetingLink.text(),
         };
         return template.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_, key) => {
           const v = map[key.toLowerCase()];
